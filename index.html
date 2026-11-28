@@ -238,6 +238,23 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .clrbtn{font-size:13px; font-weight:700; color:#A81D23; background:#FDECEC; border-radius:999px; padding:6px 12px}
 .dsum .srow{display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin-bottom:5px}
 .dsum .srow.disc{color:var(--green); font-weight:700}
+.gbar{height:10px; background:#F1E3B8; border-radius:99px; overflow:hidden; margin:7px 0 3px}
+.gbar i{display:block; height:100%; background:linear-gradient(270deg,#F59E0B,#16A34A); border-radius:99px; transition:width .35s}
+.gbar + .gtxt{font-size:12.5px; font-weight:700; color:#92400E}
+.tierhint{margin-top:4px; font-size:11.5px; font-weight:700; color:var(--green-dark)}
+.tierhint .gbar{height:6px; margin:3px 0 0; background:#DDEFE3; max-width:150px}
+.mailmore{margin-top:8px; text-align:center}
+.mailmore summary{cursor:pointer; list-style:none; font-size:13.5px; font-weight:700; color:var(--muted); padding:6px; text-decoration:underline}
+.mailmore summary::-webkit-details-marker{display:none}
+.a11yhdr{width:38px; height:38px; flex:0 0 auto; border-radius:10px; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center}
+.a11yhdr svg{width:22px; height:22px; fill:#fff}
+.hdrend{display:flex; align-items:center; gap:8px}
+.reorderbar{display:flex; align-items:center; gap:10px; margin:12px 0 4px; background:#EAF7EF; border:1.5px solid #BBE5C8; border-radius:14px; padding:10px 12px}
+.reorderbar .t{flex:1; min-width:0; font-size:13.5px; font-weight:700; color:var(--green-dark)}
+.reorderbar .t span{display:block; font-weight:600; color:var(--muted); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.reorderbar button{flex:0 0 auto; background:var(--green); color:#fff; font-weight:800; border-radius:10px; padding:9px 13px; font-size:14px}
+.reorderbar .x{background:none; color:var(--muted); padding:4px 6px; font-size:18px}
+.a11yfab{display:none !important}
 .pnudge{background:#FFF7E0; border:1px solid #F5D98B; color:#8A5B00; font-weight:700; font-size:13.5px; border-radius:10px; padding:9px 11px; margin-bottom:10px; text-align:center}
 .pwin{background:#E9FBF0; border:1px solid #A7E9C2; color:#0B7A3E}
 .cpbox{display:flex; gap:7px; margin-bottom:8px}
@@ -1031,6 +1048,11 @@ function giftState(total){
   return {g, gifts, tiers, n, all, picks, next, toNext: next ? next.min - total : 0};
 }
 function giftCount(n){ return n === 1 ? "מתנה אחת" : n + " מתנות"; }
+/* פס התקדמות לקראת יעד – מתמלא לפי הסכום הנוכחי, כך שהוא אף פעם לא מתחיל ריק */
+function goalBar(cur, goal){
+  const pct = Math.max(4, Math.min(100, Math.round(cur / goal * 100)));
+  return `<div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
+}
 function giftBannerHTML(){
   const g = giftPromo(); if(!g) return "";
   const nb = t => `<span style="white-space:nowrap">${t}</span>`;
@@ -1055,10 +1077,12 @@ function showGiftInfo(){
   $("#gi_ok").onclick = () => m.classList.remove("show");
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#giftbar"); if(b) showGiftInfo(); });
+/* כפתור הנגישות בכותרת ובתפריט – פותח את אותו חלון נגישות */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-a11yopen]"); if(b){ closeMenu(); const f = document.getElementById("a11ybtn"); if(f) f.click(); } });
 function giftBoxHTML(total){
   const st = giftState(total); if(!st) return "";
-  const more = st.next ? `<div class="more">עוד ${nis(Math.ceil(st.toNext))} ומקבלים ${st.next.n >= st.gifts.length ? "את כל המתנות" : giftCount(st.next.n)}!</div>` : "";
-  if(st.n === 0) return `<div class="giftbox">🎁 חסרים לך <b>${nis(Math.ceil(st.toNext))}</b> כדי לקבל ${giftCount(st.next.n)} לבחירה!</div>`;
+  const more = st.next ? `${goalBar(total, st.next.min)}<div class="gtxt">נשארו רק ${nis(Math.ceil(st.toNext))} ומקבלים ${st.next.n >= st.gifts.length ? "את כל המתנות" : giftCount(st.next.n)}!</div>` : "";
+  if(st.n === 0) return `<div class="giftbox">🎁 <b>עוד ${nis(Math.ceil(st.toNext))}</b> ומקבלים ${giftCount(st.next.n)} לבחירה!${goalBar(total, st.next.min)}</div>`;
   if(st.all) return `<div class="giftbox">🎉 <b>מגיעות לך כל המתנות:</b> ${esc(st.gifts.map(x => x.label).join(" + "))}</div>`;
   const picked = new Set(st.picks.map(x => x.pid)), full = picked.size >= st.n;
   return `<div class="giftbox">🎁 <b>מגיעות לך ${giftCount(st.n)} – בחרו ${st.n === 1 ? "אחת" : st.n}:</b>
@@ -1351,6 +1375,78 @@ async function buildStatusCanvas(p){
 
   return cv;
 }
+/* ===== תמונת סטטוס לבעלי חנויות – בלי המחיר הסיטונאי, עם המחיר והפרטים של החנות ===== */
+function retailCfg(){ try{ return JSON.parse(localStorage.getItem("chai-retail") || "{}"); }catch(e){ return {}; } }
+function bindRetailShare(){}
+function openRetailShare(p){
+  const m = ensureModal(), c = retailCfg(), cu = loadCust();
+  const store = c.store != null ? c.store : (cu.name || ""), phone = c.phone != null ? c.phone : (cu.phone || "");
+  m.innerHTML = `<div class="mbox"><h3>📸 סטטוס לחנות שלכם</h3>
+    <div class="hint" style="margin-bottom:10px">תמונה מעוצבת של המוצר לסטטוס או לקבוצה של הלקוחות שלכם. <b>המחיר הסיטונאי לא מופיע בה</b> – רק המחיר שתכתבו.</div>
+    <div class="fld"><label>המחיר שלכם ללקוח (₪) – לא חובה</label><input id="rs_price" type="number" inputmode="decimal" placeholder="ריק = בלי מחיר"></div>
+    <div class="fld"><label>שם החנות</label><input id="rs_store" maxlength="40" value="${esc(store)}" placeholder="למשל: סלולר המרכז"></div>
+    <div class="fld"><label>טלפון להזמנות</label><input id="rs_phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" value="${esc(phone)}"></div>
+    <div class="mact"><button class="save" id="rs_go">יצירת תמונה ושיתוף</button><button class="cancel" id="rs_no">ביטול</button></div></div>`;
+  m.classList.add("show");
+  $("#rs_no").onclick = () => m.classList.remove("show");
+  $("#rs_go").onclick = async () => {
+    const price = parseFloat($("#rs_price").value), st = $("#rs_store").value.trim(), ph = $("#rs_phone").value.trim();
+    try{ localStorage.setItem("chai-retail", JSON.stringify({store: st, phone: ph})); }catch(e){}
+    m.classList.remove("show");
+    toast("מכין תמונה...");
+    try{
+      const cv = await buildRetailCanvas(p, {price: price > 0 ? price : null, store: st, phone: ph});
+      const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.93));
+      if(!blob) throw 0;
+      const file = new File([blob], `${p.sku || p.id}-status.jpg`, {type: "image/jpeg"});
+      const text = `${p.name}${price > 0 ? " · " + nis(price) : ""}${st ? "\n" + st : ""}${ph ? " · " + ph : ""}`;
+      if(navigator.canShare && navigator.canShare({files: [file]})){
+        try{ await navigator.share({files: [file], text}); return; }catch(e){ if(e && e.name === "AbortError") return; }
+      }
+      saveFiles([file]); toast("התמונה נשמרה – שתפו אותה מהגלריה לסטטוס");
+    }catch(e){ toast("שגיאה בהכנת התמונה"); }
+  };
+}
+async function buildRetailCanvas(p, o){
+  const W = 1080, H = 1920, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  ctx.direction = "rtl"; ctx.textAlign = "center";
+  ctx.fillStyle = "#F4F6FA"; ctx.fillRect(0, 0, W, H);
+  /* שם החנות למעלה – החנות היא הכוכבת של התמונה */
+  ctx.fillStyle = "#14213D"; ctx.font = "800 64px Arial, sans-serif";
+  ctx.fillText(o.store || "חדש אצלנו!", W / 2, 150, W - 120);
+  ctx.fillStyle = "#16A34A"; ctx.font = "700 36px Arial, sans-serif";
+  ctx.fillText(o.store ? "✨ חדש אצלנו!" : "", W / 2, 210);
+  const cardY = 260, cardH = 1000;
+  ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(20,33,61,.12)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12;
+  roundRect(ctx, 60, cardY, W - 120, cardH, 36); ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  try{
+    const im = await loadImg(p.img);
+    const box = W - 200, boxH = cardH - 80;
+    const sc = Math.min(box / im.width, boxH / im.height), iw = im.width * sc, ih = im.height * sc;
+    ctx.drawImage(im, W / 2 - iw / 2, cardY + 40 + (boxH - ih) / 2, iw, ih);
+  }catch(e){}
+  ctx.fillStyle = "#14213D"; ctx.font = "800 54px Arial, sans-serif";
+  let y = cardY + cardH + 100;
+  wrapLines(ctx, p.name, W - 160).slice(0, 3).forEach(l => { ctx.fillText(l, W / 2, y); y += 66; });
+  if(o.price){
+    y += 40;
+    ctx.fillStyle = "#DC2626"; roundRect(ctx, W / 2 - 230, y - 82, 460, 120, 60); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "900 84px Arial, sans-serif";
+    ctx.fillText(nis(o.price), W / 2, y + 8);
+    y += 70;
+  }
+  if(o.phone){
+    ctx.fillStyle = "#14213D"; roundRect(ctx, 90, H - 250, W - 180, 120, 34); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 50px Arial, sans-serif";
+    ctx.fillText("להזמנות: " + o.phone, W / 2, H - 172, W - 240);
+  }
+  ctx.fillStyle = "#94A3B8"; ctx.font = "400 26px Arial, sans-serif";
+  ctx.fillText("באדיבות חי שיווק · chaishivuk.co.il", W / 2, H - 60);
+  return cv;
+}
 async function shareStatusImage(p){
   toast("מכין תמונה... ודא שהכיתוב עם הקישור נשאר בפוסט הסטטוס");
   try{
@@ -1403,7 +1499,7 @@ function render(){
   } else if(view.cat === "home"){
     const sale = saleDaily() ? dailyMix(groupList("sale")) : groupList("sale");
     const nw = groupList("new");
-    body =
+    body = reorderBarHTML() +
       (sale.length ? section("מבצעים", "sale", sale, true) : "") +
       (nw.length ? section("מוצרים חדשים", "new", nw) : "") +
       DB.categories.map(c => {
@@ -1436,7 +1532,7 @@ function render(){
           <button class="menubtn" id="menubtn" aria-label="קטגוריות"><span></span><span></span><span></span></button>
           <div><div class="bsd">בס"ד</div><div class="logo">חי <b>שיווק</b></div></div>
         </div>
-        <img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64">
+        <span class="hdrend"><button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
       </div>
       <div class="searchwrap">
         <input id="search" placeholder="חיפוש לפי שם או מק&quot;ט..." value="${esc(view.q)}">
@@ -1465,6 +1561,7 @@ function render(){
     <div class="smhead"><h3>קטגוריות</h3><button id="closemenu">✕</button></div>
     <button class="instsm" id="instsm">📲 התקנת האפליקציה בנייד</button>
     <button class="ordlink" id="myorders" style="width:calc(100% - 16px);margin:8px 8px 4px">📋 ההזמנות הקודמות שלי</button>
+    <button class="ordlink" data-a11yopen style="width:calc(100% - 16px);margin:0 8px 4px">♿ נגישות</button>
     <div class="smlist">${menuLinks()}</div>
   </aside>
   <div class="drawer" id="drawer">
@@ -1481,7 +1578,7 @@ function render(){
         <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.83 14.12c-.25.7-1.44 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.52.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z"/></svg>
         שליחת ההזמנה בוואטסאפ
       </button>
-      <div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div>
+      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
     </div>
   </div>`;
 
@@ -1638,6 +1735,8 @@ function autoRail(el){
   else{ setTimeout(go, 4500); ["touchstart", "scroll", "pointerdown"].forEach(ev => addEventListener(ev, go, {once: true, passive: true})); }
 }
 function bindCustomer(){
+  bindReorderBar();
+  bindRetailShare();
   const sbtn = document.getElementById("storybtn");
   if(sbtn) sbtn.onclick = () => openStories();
   /* שורות הגלילה (מבצעים) – נשארות בדיוק איפה שהלקוח עצר, גם אחרי הוספה לסל */
@@ -1770,14 +1869,14 @@ function renderProduct(){
   <header><div class="hcol" style="gap:0">
     <div class="brandrow">
       <div><div class="bsd">בס"ד</div><div class="logo">חי <b>שיווק</b></div></div>
-      <img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64">
+      <span class="hdrend"><button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
     </div>
   </div></header>
   ${vatBanner()}
   <main>
     <div class="pptop">
       <button class="backbtn" id="ppback">→ חזרה לקטלוג</button>
-      <button class="sharebtn" id="ppshare">🔗 שיתוף המוצר</button>
+      <span style="display:flex;gap:6px"><button class="sharebtn" id="ppretail">📸 לסטטוס שלכם</button><button class="sharebtn" id="ppshare">🔗 שיתוף</button></span>
     </div>
     <div class="pp">
       <div class="ppmainwrap"><img id="ppmain" src="${imgs[0] || ""}" alt="${esc(p.name)}"></div>
@@ -1821,11 +1920,12 @@ function renderProduct(){
         <div class="cunote">💾 השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
       </div>
       <button class="wabtn" id="sendwa">שליחת ההזמנה בוואטסאפ</button>
-      <div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div>
+      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
     </div>
   </div>`;
   $("#ppback").onclick = backToList;
   $("#ppshare").onclick = () => shareProduct(p);
+  $("#ppretail").onclick = () => openRetailShare(p);
   document.querySelector(".logo").onclick = () => {
     logoTaps++; clearTimeout(logoTimer);
     logoTimer = setTimeout(() => logoTaps = 0, 1500);
@@ -1918,7 +2018,7 @@ function sumBoxHTML(){
   const nd = nudgeInfo();
   let h = "";
   if(k.tierD > 0) h += `<div class="pnudge pwin">🎉 ${esc(k.tier.label || ("קנייה מעל " + nis(+k.tier.min || 0)))} – ${esc(ruleText(k.tier))}</div>`;
-  else if(nd) h += `<div class="pnudge">${esc(nd.text)}</div>`;
+  else if(nd) h += `<div class="pnudge">${esc(nd.text)}${goalBar(k.sub, +nd.tier.min)}</div>`;
   if(k.disc > 0 || k.vat > 0){
     h += `<div class="srow"><span>סכום ביניים</span><span>${nis(k.sub)}</span></div>`;
     if(k.tierD > 0) h += `<div class="srow disc"><span>${esc(k.tier.label || ("הנחה בקנייה מעל " + nis(+k.tier.min || 0)))}</span><span>−${nis(k.tierD)}</span></div>`;
@@ -2009,7 +2109,7 @@ function recsFor(items){
   const pool = (DB.products || []).filter(p => p.stock && !inCart.has(p.id) && want.includes(p.cat) && !(p.colors || []).length);
   pool.sort((a, b) => (b.sale != null) - (a.sale != null) || effPrice(a, 1) - effPrice(b, 1));
   const out = [], perCat = {};
-  for(const p of pool){ if((perCat[p.cat] = (perCat[p.cat] || 0) + 1) <= 2) out.push(p); if(out.length >= 6) break; }
+  for(const p of pool){ if((perCat[p.cat] = (perCat[p.cat] || 0) + 1) <= 1) out.push(p); if(out.length >= 3) break; }
   return out;
 }
 function recsHTML(items){
@@ -2056,6 +2156,7 @@ function openCart(){
       <div class="dinfo">
         <div class="n">${esc(p.name)}${color ? ` <span class="dcol">${esc(optName(p))}: ${esc(color)}</span>` : ""}</div>
         <div class="s">מק"ט ${p.sku} · ${nis(effPrice(p, qty))} ליח'${needsVat(p) ? ' · לא כולל מע"מ' : ""}</div>
+        ${p.tier && p.tier.qty > qty && p.tier.price < basePrice(p) ? `<div class="tierhint">עוד ${p.tier.qty - qty} יח' ומקבלים ${nis(p.tier.price)} ליח'${goalBar(qty, p.tier.qty)}</div>` : ""}
       </div>
       <div class="qty">
         <button data-cadd="${esc(key)}">+</button><b>${qty}</b><button data-csub="${esc(key)}">−</button>
@@ -2273,6 +2374,21 @@ function openOrders(){
     if(!confirm("למחוק את ההזמנה מהרשימה?")) return;
     list.splice(+b.dataset.odel, 1); saveOrders(list); openOrders();
   });
+}
+/* לקוח חוזר עם עגלה ריקה – פס "להזמין שוב" בראש דף הבית */
+function reorderBarHTML(){
+  try{
+    if(Object.keys(cart).length || sessionStorage.getItem("chai-reorder-x")) return "";
+    const o = loadOrders()[0]; if(!o || !o.items || !o.items.length) return "";
+    const d = new Date(o.t).toLocaleDateString("he-IL", {day: "2-digit", month: "2-digit"});
+    return `<div class="reorderbar"><div class="t">🔁 להזמין שוב את ההזמנה מ-${d}?<span>${o.items.length} מוצרים · ${esc(o.items.slice(0, 3).map(x => x.name).join(", "))}</span></div>
+      <button id="rb_go">להזמין שוב</button><button class="x" id="rb_x" aria-label="הסתרה">✕</button></div>`;
+  }catch(e){ return ""; }
+}
+function bindReorderBar(){
+  const go = document.getElementById("rb_go"), x = document.getElementById("rb_x");
+  if(go) go.onclick = () => reorder(loadOrders()[0]);
+  if(x) x.onclick = () => { try{ sessionStorage.setItem("chai-reorder-x", "1"); }catch(e){} const b = x.closest(".reorderbar"); if(b) b.remove(); };
 }
 function reorder(o){
   let added = 0, missing = [];
@@ -4437,7 +4553,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "126";
+const APP_VER = "127";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
