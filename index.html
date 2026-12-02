@@ -179,6 +179,12 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
 .badge{position:absolute; top:8px; right:8px; z-index:2; font-size:11.5px; font-weight:700; color:#fff; border-radius:6px; padding:3px 8px}
 .badge.sale{background:var(--amber)} .badge.new{background:var(--green)}
+.badge.promo{right:auto; left:8px; background:#7C3AED}
+.tag.promo{background:#7C3AED}
+.promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:#6D28D9; background:#F3EEFF; border-radius:8px; padding:5px 9px; width:fit-content}
+.freeline{margin-top:4px; font-size:12px; font-weight:800; color:#6D28D9}
+.apill.awei{background:#EDE9FE; color:#5B21B6}
+.apill.hid{background:#FEE2E2; color:#991B1B}
 .oos .pimg{filter:grayscale(1); opacity:.55}
 .oosband{position:absolute; top:42%; left:0; right:0; background:rgba(185,28,28,.95); color:#fff; text-align:center; font-weight:700; padding:5px; font-size:13.5px; z-index:2}
 .oosbtn{margin-top:auto; background:#F1F2F5; color:#5F6B7A; font-weight:700; border-radius:9px; padding:9px; cursor:not-allowed}
@@ -736,6 +742,31 @@ async function loadDB(){
     '<button class="abtn" onclick="location.reload()">נסה שוב</button></div>';
   throw last || new Error("load failed");
 }
+/* ===== קטלוג AWEI (ארקה) – מסונכרן אוטומטית לקובץ awei.json, לא נשמר ב-data.json ===== */
+let AWEI_ALL = [], aweiMode = null;
+async function loadAwei(){
+  try{
+    const r = await fetch("awei.json?t=" + Date.now(), {cache: "no-store"});
+    if(!r.ok) return;
+    const j = await r.json();
+    AWEI_ALL = (j.products || []).map(p => ({...p, awei: true}));
+  }catch(e){ AWEI_ALL = []; }
+  aweiMode = null; syncAweiView();
+}
+function aweiHidden(){ const a = DB && DB.settings && DB.settings.aweiHidden; return new Set(Array.isArray(a) ? a : []); }
+/* בחנות – בלי מוצרים שהוסתרו. בניהול – כולם, כדי שאפשר יהיה להחזיר */
+function syncAweiView(){
+  if(!DB || !AWEI_ALL.length) return;
+  const mode = isAdminRoute() ? "admin" : "shop";
+  const hid = aweiHidden(), sig = mode + "|" + [...hid].join(",");
+  if(sig === aweiMode) return;
+  aweiMode = sig;
+  const now = Date.now();
+  const list = AWEI_ALL.filter(p => mode === "admin" || !hid.has(p.id)).map(p => { p.isNew = now < (p.newUntil || 0); p.hidden = hid.has(p.id); return p; });
+  DB.products = DB.products.filter(p => !p.awei).concat(list);
+}
+function promoFree(p, qty){ return p && p.promo && p.promo.buy > 0 ? Math.floor(qty / p.promo.buy) * (p.promo.free || 1) : 0; }
+function skuOf(p, color){ const c = color && (p.colors || []).find(x => x.n === color); return (c && c.sku) || p.sku; }
 async function ghGetSha(path){
   const r = await fetch(GH_API + path + "?t=" + Date.now(), {headers: ghHeaders(), cache: "no-store"});
   if(r.status === 404) return null;
@@ -776,7 +807,7 @@ async function saveDB(){
     }
     pendingImgs = {};
     await mergeRemote();
-    dbSha = await ghPut("data.json", b64Unicode(JSON.stringify(DB)), "עדכון קטלוג");
+    dbSha = await ghPut("data.json", b64Unicode(JSON.stringify({...DB, products: DB.products.filter(p => !p.awei)})), "עדכון קטלוג");
     toast("נשמר! השינוי יופיע לכולם תוך כדקה");
     return true;
   }catch(e){
@@ -1473,6 +1504,7 @@ async function shareStatusImage(p){
 
 function render(){
   setTimeout(hideSplash, 0);
+  syncAweiView();
   cardSeq = 0;
   if(isAdminRoute()){ renderAdmin(); return; }
   if(view.page === "product"){ renderProduct(); return; }
@@ -1603,7 +1635,8 @@ function card(p){
     ? `<img src="${p.img}"${p.th ? ` srcset="${p.th} 320w, ${p.img} 500w" sizes="(max-width: 700px) 42vw, 230px"` : ""} alt="${esc(p.name)}" decoding="async"` +
       (first ? ` loading="eager" fetchpriority="high">` : ` loading="lazy">`)
     : `<span class="noimg">ללא תמונה</span>`;
-  const badge = p.sale != null ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "");
+  const badge = (p.sale != null ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "")) +
+    (p.promo ? `<span class="badge promo">${esc(p.promo.label)}</span>` : "");
   const prices = (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice">${nis(basePrice(p))}</span>`;
@@ -1841,7 +1874,8 @@ function renderProduct(){
       </div>
     </div>` : "";
   const imgs = [p.img, ...(p.imgs || [])].filter(Boolean);
-  const badge = p.sale != null ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "");
+  const badge = (p.sale != null ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
+    (p.promo ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
   const prices = (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice" style="font-size:22px">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice" style="font-size:22px">${nis(basePrice(p))}</span>`;
@@ -1888,6 +1922,7 @@ function renderProduct(){
         ${msrpLine(p, true)}
         ${vatNote(p)}
         ${tier}
+        ${p.promo ? `<div class="promoline">🎁 מבצע ${esc(p.promo.label)}: על כל ${p.promo.buy} יח' מקבלים ${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} נוספת חינם</div>` : ""}
         ${colorsBox}
         <div class="ppadd">${btn}</div>
         ${tierBtn}
@@ -2155,7 +2190,10 @@ function openCart(){
       ${p.img ? `<img src="${p.img}">` : `<div style="width:52px;height:52px;border:1px solid var(--line);border-radius:9px"></div>`}
       <div class="dinfo">
         <div class="n">${esc(p.name)}${color ? ` <span class="dcol">${esc(optName(p))}: ${esc(color)}</span>` : ""}</div>
-        <div class="s">מק"ט ${p.sku} · ${nis(effPrice(p, qty))} ליח'${needsVat(p) ? ' · לא כולל מע"מ' : ""}</div>
+        <div class="s">מק"ט ${skuOf(p, color)} · ${nis(effPrice(p, qty))} ליח'${needsVat(p) ? ' · לא כולל מע"מ' : ""}</div>
+        ${p.promo ? (() => { const f = promoFree(p, qty), left = p.promo.buy - (qty % p.promo.buy);
+          return (f ? `<div class="freeline">🎁 +${f} יח' חינם (מבצע ${esc(p.promo.label)})</div>` : "") +
+            `<div class="tierhint" style="color:#6D28D9">עוד ${left} יח' ומקבלים ${f ? "עוד " : ""}${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} חינם${goalBar(qty % p.promo.buy || 0.0001, p.promo.buy)}</div>`; })() : ""}
         ${p.tier && p.tier.qty > qty && p.tier.price < basePrice(p) ? `<div class="tierhint">עוד ${p.tier.qty - qty} יח' ומקבלים ${nis(p.tier.price)} ליח'${goalBar(qty, p.tier.qty)}</div>` : ""}
       </div>
       <div class="qty">
@@ -2478,7 +2516,8 @@ function orderLines(){
   const fromStory = storyKeys();
   items.forEach(({p, qty, color, key}, i) => {
     lines.push(`${i + 1}. ${p.name}${color ? " – " + optName(p) + ": " + color : ""}${fromStory.has(key) ? " 📸 מהסטטוס" : ""}`);
-    lines.push(`    מק"ט ${p.sku} | ${qty} יח' × ${nis(effPrice(p, qty))} = ${nis(effPrice(p, qty) * qty)}`);
+    lines.push(`    מק"ט ${skuOf(p, color)} | ${qty} יח' × ${nis(effPrice(p, qty))} = ${nis(effPrice(p, qty) * qty)}`);
+    const fr = promoFree(p, qty); if(fr) lines.push(`    🎁 +${fr} יח' חינם (מבצע ${p.promo.label})`);
   });
   const k = cartCalc();
   lines.push("――――――――――――");
@@ -2590,10 +2629,11 @@ function renderAdmin(){
       ${selMode ? `<div class="selmark">${selIds.has(p.id) ? "✓" : ""}</div>` : ""}
       ${p.img ? `<img src="${p.img}">` : `<div style="width:44px;height:44px;border:1px solid var(--line);border-radius:8px"></div>`}
       <div class="ainfo">
-        <div class="n">${esc(p.name)}${p.stock ? "" : '<span class="apill oos">אזל</span>'}${p.isNew ? '<span class="apill new">חדש</span>' : ""}${p.sale != null ? '<span class="apill sale">מבצע</span>' : ""}</div>
+        <div class="n">${esc(p.name)}${p.awei ? '<span class="apill awei">AWEI</span>' : ""}${p.hidden ? '<span class="apill hid">מוסתר</span>' : ""}${p.stock ? "" : '<span class="apill oos">אזל</span>'}${p.isNew ? '<span class="apill new">חדש</span>' : ""}${p.sale != null ? '<span class="apill sale">מבצע</span>' : ""}</div>
         <div class="m"><span class="pr">${nis(p.sale != null ? p.sale : p.price)}</span> · מק"ט ${p.sku} · ${esc(catName(p.cat))}</div>
       </div>
-      ${selMode ? "" : `<div class="aact"><button class="dl" data-del="${p.id}" title="מחיקה" aria-label="מחיקת ${esc(p.name)}">🗑</button></div>`}
+      ${selMode ? "" : p.awei ? `<div class="aact"><button class="dl" data-awhide="${p.id}" title="${p.hidden ? "החזרה לחנות" : "הסתרה מהחנות"}" aria-label="${p.hidden ? "החזרה לחנות" : "הסתרה מהחנות"}">${p.hidden ? "👁" : "🙈"}</button></div>`
+        : `<div class="aact"><button class="dl" data-del="${p.id}" title="מחיקה" aria-label="מחיקת ${esc(p.name)}">🗑</button></div>`}
     </div>`).join("");
   const selBar = !selMode ? "" : `
     <div class="selbar">
@@ -2706,6 +2746,7 @@ function renderAdmin(){
     $("#sel_none").onclick = () => { selIds.clear(); render(); };
     document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => shareStatus(b.dataset.share));
   }
+  document.querySelectorAll("[data-awhide]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleAweiHidden(b.dataset.awhide); });
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = async (e) => {
     e.stopPropagation();
     const p = DB.products.find(x => x.id === b.dataset.del);
@@ -4000,8 +4041,32 @@ function renderTokenGate(){
   };
 }
 
+/* מוצר AWEI – המחיר, המלאי והפרטים מגיעים מהספק. אפשר רק להסתיר מהחנות או להחזיר */
+async function toggleAweiHidden(id){
+  const p = DB.products.find(x => x.id === id); if(!p) return;
+  const hid = aweiHidden(), was = hid.has(id);
+  if(!was && !confirm(`להסתיר את "${p.name}" מהחנות?\nאפשר להחזיר אותו בכל רגע.`)) return;
+  was ? hid.delete(id) : hid.add(id);
+  DB.settings.aweiHidden = [...hid];
+  if(await saveDB()){ toast(was ? "המוצר חזר לחנות" : "המוצר הוסתר מהחנות"); aweiMode = null; ensureModal().classList.remove("show"); render(); }
+}
+function openAweiPanel(p){
+  const m = ensureModal();
+  m.innerHTML = `<div class="mbox"><h3>${esc(p.name)}</h3>
+    ${p.img ? `<img src="${p.img}" alt="" style="width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 8px">` : ""}
+    <div class="hint" style="margin-bottom:10px">מוצר <b>AWEI</b> מהקטלוג של ארקה. המחיר, המבצע, המלאי, התמונות והתיאור מתעדכנים אוטומטית מהספק פעם בשעה, ולכן אי אפשר לערוך אותם כאן.</div>
+    <div style="font-size:14px;line-height:1.9">מחיר: <b>${nis(basePrice(p))}</b> לפני מע"מ${p.promo ? ` · מבצע <b>${esc(p.promo.label)}</b>` : ""}<br>
+      מק"ט: <span dir="ltr">${esc((p.colors || []).length ? p.colors.map(c => c.sku + " (" + c.n + (c.s === false ? " · אזל" : "") + ")").join(", ") : p.sku)}</span><br>
+      מלאי: ${p.stock ? "זמין" : "אזל"} · בחנות: <b>${p.hidden ? "מוסתר" : "מוצג"}</b></div>
+    <div class="mact"><button class="save" id="aw_t">${p.hidden ? "👁 החזרה לחנות" : "🙈 הסתרה מהחנות"}</button><button class="cancel" id="aw_c">סגירה</button></div></div>`;
+  m.classList.add("show");
+  $("#aw_t").onclick = () => toggleAweiHidden(p.id);
+  $("#aw_c").onclick = () => m.classList.remove("show");
+}
 function openEditor(id){
-  const p = id ? DB.products.find(x => x.id === id) : null;
+  const p0 = id ? DB.products.find(x => x.id === id) : null;
+  if(p0 && p0.awei){ if(quick) quick = null; return openAweiPanel(p0); }
+  const p = p0;
   const cats = DB.categories.map(c =>
     `<option value="${c.id}" ${p && p.cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   const m = $("#modal");
@@ -4553,7 +4618,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "127";
+const APP_VER = "128";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -4759,6 +4824,7 @@ function loadStats(){
   ensureLatest();
   initA11y();
   await loadDB();
+  await loadAwei();
   loadStats();
   if(DB && DB.products){
     const ids = new Set(DB.products.map(p => p.id));

@@ -1,0 +1,41 @@
+name: AWEI catalog sync
+
+# מושך כל שעה את קטלוג AWEI מה-API של ארקה ומעדכן את awei.json ואת התמונות
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: awei-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pillow>=11.3"
+      - name: Sync from API
+        env:
+          AWEI_TOKEN: ${{ secrets.AWEI_TOKEN }}
+        run: python .github/scripts/awei_sync.py
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "awei-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add awei.json images/awei
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "סנכרון קטלוג AWEI"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          # דחיפה מתוך פעולה לא מפעילה פרסום אוטומטית – מפעילים אותו במפורש
+          gh workflow run deploy-pages.yml --ref main

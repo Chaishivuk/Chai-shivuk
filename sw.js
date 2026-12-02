@@ -28,7 +28,7 @@ self.addEventListener("fetch", e => {
   if(url.origin !== self.location.origin) return;
 
   /* נתונים חיים – אף פעם לא מהמטמון */
-  if(/\/(data|version)\.json$/.test(url.pathname) || url.hostname.includes("api.github.com")) return;
+  if(/\/(data|version|awei)\.json$/.test(url.pathname) || url.hostname.includes("api.github.com")) return;
 
   /* תמונות ואייקונים – מהמטמון קודם */
   if(/\.(jpg|jpeg|png|webp|svg|ico)$/i.test(url.pathname)){
