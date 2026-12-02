@@ -179,6 +179,7 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
 .badge{position:absolute; top:8px; right:8px; z-index:2; font-size:11.5px; font-weight:700; color:#fff; border-radius:6px; padding:3px 8px}
 .badge.sale{background:var(--amber)} .badge.new{background:var(--green)}
+.newban{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#6D28D9,#A855F7);color:#fff;font:inherit;text-align:right;cursor:pointer;box-shadow:0 8px 22px rgba(109,40,217,.28)}.newban .nbt{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.newban b{font-size:21px}.newban .nbt>span{font-size:14px;opacity:.95;line-height:1.35}.newban em{font-style:normal;align-self:flex-start;margin-top:4px;background:#fff;color:#6D28D9;font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px}.newban .nbp{display:grid;grid-template-columns:repeat(2,52px);gap:6px;flex:none}.newban .nbp img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
 .awhead{margin:14px 0 0;background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.awhead b{font-size:17px}.awhead span{font-size:14px;opacity:.95}
 .badge.promo{right:auto; left:8px; background:#7C3AED}
 .tag.promo{background:#7C3AED}
@@ -1541,7 +1542,7 @@ function render(){
   } else if(view.cat === "home"){
     const sale = saleDaily() ? dailyMix(groupList("sale")) : groupList("sale");
     const nw = groupList("new");
-    body = reorderBarHTML() +
+    body = newBannerHTML(nw) + reorderBarHTML() +
       (sale.length ? section("מבצעים", "sale", sale, true) : "") +
       (nw.length ? section("מוצרים חדשים", "new", nw) : "") +
       DB.categories.map(c => {
@@ -1549,6 +1550,9 @@ function render(){
         return ps.length ? section(c.name, "", ps) : "";
       }).join("");
     if(!body) body = `<div class="empty">הקטלוג יעודכן בקרוב</div>`;
+  } else if(view.cat === "new"){
+    const nw = groupList("new");
+    body = sortBar() + (nw.length ? section(`מוצרים חדשים (${nw.length})`, "new", sortList(nw)) : `<div class="empty">אין כרגע מוצרים חדשים</div>`);
   } else if(view.cat === "awei"){
     const aw = DB.products.filter(p => p.awei);
     body = `<div class="awhead"><b>חדש בחי שיווק: הקולקציה של AWEI</b><span>🎁 על כל 10 יח' מקבלים 1 חינם · ובחלק מהמוצרים 5+1</span></div>` +
@@ -3484,9 +3488,16 @@ function storyCfg(){
   const s = (DB && DB.settings && DB.settings.stories) || {};
   return {on: s.on !== false, sec: [3, 5, 8].includes(+s.sec) ? +s.sec : 5, max: +s.max > 0 ? Math.min(60, +s.max) : 30};
 }
-let storyOnly = null;   /* "awei" – סטורי של מוצרי AWEI בלבד (קישור ?awei) */
+/* באנר סגול "מוצרים חדשים" בכניסה לאתר – מוצג עד הסוף של 9.12, לחיצה פותחת את עמוד כל המוצרים החדשים */
+const NEW_BANNER_UNTIL = new Date("2026-12-10T00:00:00+02:00").getTime();
+function newBannerHTML(nw){
+  if(Date.now() >= NEW_BANNER_UNTIL || !nw.length) return "";
+  const pics = nw.filter(p => p.img && p.stock).slice(0, 4).map(p => `<img src="${p.th || p.img}" alt="" loading="eager">`).join("");
+  return `<button class="newban" data-cat="new" aria-label="מוצרים חדשים – לצפייה בכל ${nw.length} המוצרים">
+    <span class="nbt"><b>🆕 מוצרים חדשים</b><span>${nw.length} מוצרים חדשים עלו לאתר, כולל כל הקולקציה של AWEI</span><em>לצפייה בכל המוצרים ←</em></span>
+    <span class="nbp">${pics}</span></button>`;
+}
 function storyList(){
-  if(storyOnly === "awei") return DB.products.filter(p => p.awei && p.stock).slice(0, 60);
   if(!storyCfg().on) return [];
   return groupList("new").filter(p => p.stock).slice(0, storyCfg().max);
 }
@@ -3713,7 +3724,6 @@ function storyTick(now){
 }
 function closeStories(){
   if(!sv) return;
-  storyOnly = null;
   cancelAnimationFrame(sv.raf);
   const added = sv.added, pushes = sv.pushes;
   sv.el.classList.remove("show", "sv-paused");
@@ -4635,7 +4645,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "130";
+const APP_VER = "131";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -4851,17 +4861,15 @@ function loadStats(){
   }
   applyHash();
   render();
-  /* קישור ישיר לסטורי: .../Chai-shivuk/?new – נפתח מיד על המוצרים החדשים */
+  /* קישורים לסטטוס: ?new – עמוד כל המוצרים החדשים, ?awei – עמוד מוצרי AWEI.
+     הסטורי לא נפתח לבד אף פעם – רק בלחיצה על כפתור "חדשים" למעלה. */
   try{
     const qs = new URLSearchParams(location.search);
-    if(qs.has("awei") && !qs.get("p")){                         /* קישור לסטטוס: .../?awei – רק מוצרי AWEI */
-      view.cat = "awei"; render();
-      history.pushState({}, "");
-      storyOnly = "awei";
-      setTimeout(() => openStories(), 60);
-    } else if(qs.has("new") && !qs.get("p")){
-      history.pushState({}, "");                               /* "חזור" יסגור את הסטורי ויישאר באתר */
-      setTimeout(() => openStories(), 60);
+    const go = qs.has("awei") ? "awei" : qs.has("new") ? "new" : null;
+    if(go && !qs.get("p")){
+      view.cat = go; render();
+      const rest = [...qs].filter(([k]) => k !== "awei" && k !== "new").map(([k, v]) => v ? k + "=" + encodeURIComponent(v) : k).join("&");
+      history.replaceState(history.state, "", BASE_PATH + (rest ? "?" + rest : ""));
     }
   }catch(e){}
 })();
