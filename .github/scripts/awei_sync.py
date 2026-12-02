@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "awei.json")
 IMG_DIR = "images/awei"
 NEW_DAYS = 7
+NOTE = "זמן אספקה: עד 3 ימי עסקים"  # מוצג בדף המוצר, בסל ובהודעת ההזמנה
 MAX_IMGS = 3
 COLORS = {"שחור", "לבן", "כחול", "ורוד", "אפור", "ירוק", "אדום", "סגול", "זהב", "כסוף", "כסף", "בז'", "בורדו",
           "כתום", "צהוב", "תכלת", "חום", "קרם", "נייבי", "שמנת", "טורקיז", "חאקי"}
@@ -146,6 +147,7 @@ def main():
             "stock": in_stock, "colors": colors, "desc": desc, "kw": kw,
             "novat": False, "vatIncl": False,
             "promo": promo_of(it0.get("promo")),
+            "note": NOTE,
             "firstSeen": first, "newUntil": first + NEW_DAYS * 864e5,
         }
         if multi:

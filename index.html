@@ -183,6 +183,7 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .awhead{margin:14px 0 0;background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.awhead b{font-size:17px}.awhead span{font-size:14px;opacity:.95}
 .badge.promo{right:auto; left:8px; background:#7C3AED}
 .tag.promo{background:#7C3AED}
+.noteline{margin-top:6px; font-size:13.5px; font-weight:700; color:#14213D; background:#EEF2F7; border-radius:8px; padding:5px 9px; width:fit-content}
 .promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:#6D28D9; background:#F3EEFF; border-radius:8px; padding:5px 9px; width:fit-content}
 .freeline{margin-top:4px; font-size:12px; font-weight:800; color:#6D28D9}
 .apill.awei{background:#EDE9FE; color:#5B21B6}
@@ -1175,7 +1176,7 @@ function dailyMix(list){
   return a;
 }
 function groupList(kind){
-  return orderList(kind, DB.products.filter(kind === "sale" ? (p => p.sale != null) : (p => p.isNew)));
+  return orderList(kind, DB.products.filter(kind === "sale" ? (p => p.sale != null && p.stock) : (p => p.isNew)));
 }
 function vatNote(p){
   if(p.vatIncl) return `<div class="vatnote">המחיר כולל מע"מ</div>`;
@@ -1654,7 +1655,7 @@ function card(p){
       (first ? ` loading="eager" fetchpriority="high">` : ` loading="lazy">`)
     : `<span class="noimg">ללא תמונה</span>`;
   const badge = (p.sale != null ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "")) +
-    (p.promo ? `<span class="badge promo">${esc(p.promo.label)}</span>` : "");
+    (p.promo && p.stock ? `<span class="badge promo">${esc(p.promo.label)}</span>` : "");
   const prices = (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice">${nis(basePrice(p))}</span>`;
@@ -1893,7 +1894,7 @@ function renderProduct(){
     </div>` : "";
   const imgs = [p.img, ...(p.imgs || [])].filter(Boolean);
   const badge = (p.sale != null ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
-    (p.promo ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
+    (p.promo && p.stock ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
   const prices = (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice" style="font-size:22px">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice" style="font-size:22px">${nis(basePrice(p))}</span>`;
@@ -1940,7 +1941,8 @@ function renderProduct(){
         ${msrpLine(p, true)}
         ${vatNote(p)}
         ${tier}
-        ${p.promo ? `<div class="promoline">🎁 מבצע ${esc(p.promo.label)}: על כל ${p.promo.buy} יח' מקבלים ${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} נוספת חינם</div>` : ""}
+        ${p.promo && p.stock ? `<div class="promoline">🎁 מבצע ${esc(p.promo.label)}: על כל ${p.promo.buy} יח' מקבלים ${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} נוספת חינם</div>` : ""}
+        ${p.note ? `<div class="noteline">⏱ ${esc(p.note)}</div>` : ""}
         ${colorsBox}
         <div class="ppadd">${btn}</div>
         ${tierBtn}
@@ -2209,6 +2211,7 @@ function openCart(){
       <div class="dinfo">
         <div class="n">${esc(p.name)}${color ? ` <span class="dcol">${esc(optName(p))}: ${esc(color)}</span>` : ""}</div>
         <div class="s">מק"ט ${skuOf(p, color)} · ${nis(effPrice(p, qty))} ליח'${needsVat(p) ? ' · לא כולל מע"מ' : ""}</div>
+        ${p.note ? `<div class="tierhint">⏱ ${esc(p.note)}</div>` : ""}
         ${p.promo ? (() => { const f = promoFree(p, qty), left = p.promo.buy - (qty % p.promo.buy);
           return (f ? `<div class="freeline">🎁 +${f} יח' חינם (מבצע ${esc(p.promo.label)})</div>` : "") +
             `<div class="tierhint" style="color:#6D28D9">עוד ${left} יח' ומקבלים ${f ? "עוד " : ""}${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} חינם${goalBar(qty % p.promo.buy || 0.0001, p.promo.buy)}</div>`; })() : ""}
@@ -2536,6 +2539,7 @@ function orderLines(){
     lines.push(`${i + 1}. ${p.name}${color ? " – " + optName(p) + ": " + color : ""}${fromStory.has(key) ? " 📸 מהסטטוס" : ""}`);
     lines.push(`    מק"ט ${skuOf(p, color)} | ${qty} יח' × ${nis(effPrice(p, qty))} = ${nis(effPrice(p, qty) * qty)}`);
     const fr = promoFree(p, qty); if(fr) lines.push(`    🎁 +${fr} יח' חינם (מבצע ${p.promo.label})`);
+    if(p.note) lines.push(`    ⏱ ${p.note}`);
   });
   const k = cartCalc();
   lines.push("――――――――――――");
@@ -4648,7 +4652,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "132";
+const APP_VER = "133";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
