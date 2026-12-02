@@ -1542,7 +1542,7 @@ function render(){
   } else if(view.cat === "home"){
     const sale = saleDaily() ? dailyMix(groupList("sale")) : groupList("sale");
     const nw = groupList("new");
-    body = newBannerHTML(nw) + reorderBarHTML() +
+    body = newBannerHTML() + reorderBarHTML() +
       (sale.length ? section("מבצעים", "sale", sale, true) : "") +
       (nw.length ? section("מוצרים חדשים", "new", nw) : "") +
       DB.categories.map(c => {
@@ -3488,13 +3488,16 @@ function storyCfg(){
   const s = (DB && DB.settings && DB.settings.stories) || {};
   return {on: s.on !== false, sec: [3, 5, 8].includes(+s.sec) ? +s.sec : 5, max: +s.max > 0 ? Math.min(60, +s.max) : 30};
 }
-/* באנר סגול "מוצרים חדשים" בכניסה לאתר – מוצג עד הסוף של 9.12, לחיצה פותחת את עמוד כל המוצרים החדשים */
+/* באנר סגול "חדש: הקולקציה של AWEI" בכניסה לאתר – מוצג עד הסוף של 9.12, לחיצה פותחת את עמוד מוצרי AWEI */
 const NEW_BANNER_UNTIL = new Date("2026-12-10T00:00:00+02:00").getTime();
-function newBannerHTML(nw){
-  if(Date.now() >= NEW_BANNER_UNTIL || !nw.length) return "";
-  const pics = nw.filter(p => p.img && p.stock).slice(0, 4).map(p => `<img src="${p.th || p.img}" alt="" loading="eager">`).join("");
-  return `<button class="newban" data-cat="new" aria-label="מוצרים חדשים – לצפייה בכל ${nw.length} המוצרים">
-    <span class="nbt"><b>🆕 מוצרים חדשים</b><span>${nw.length} מוצרים חדשים עלו לאתר, כולל כל הקולקציה של AWEI</span><em>לצפייה בכל המוצרים ←</em></span>
+function newBannerHTML(){
+  const aw = DB.products.filter(p => p.awei);
+  if(Date.now() >= NEW_BANNER_UNTIL || !aw.length) return "";
+  const pick = ["aw-hdawei10062", "aw-pbawei10028", "aw-spkawei10038", "aw-swawei10007"];
+  const pics = pick.map(id => aw.find(p => p.id === id)).filter(p => p && p.img).concat(aw.filter(p => p.img && p.stock && !pick.includes(p.id)))
+    .slice(0, 4).map(p => `<img src="${p.th || p.img}" alt="" loading="eager">`).join("");
+  return `<button class="newban" data-cat="awei" aria-label="חדש באתר: כל הקולקציה של AWEI – לצפייה בכל ${aw.length} המוצרים">
+    <span class="nbt"><b>🆕 חדש: כל הקולקציה של <bdi>AWEI</bdi></b><span>${aw.length} מוצרים חדשים באתר<br>🎁 על כל 10 יח' מקבלים 1 חינם</span><em>לצפייה בכל ${aw.length} המוצרים ←</em></span>
     <span class="nbp">${pics}</span></button>`;
 }
 function storyList(){
@@ -4645,7 +4648,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "131";
+const APP_VER = "132";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
