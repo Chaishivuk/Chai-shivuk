@@ -179,6 +179,7 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
 .badge{position:absolute; top:8px; right:8px; z-index:2; font-size:11.5px; font-weight:700; color:#fff; border-radius:6px; padding:3px 8px}
 .badge.sale{background:var(--amber)} .badge.new{background:var(--green)}
+.awhead{margin:14px 0 0;background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.awhead b{font-size:17px}.awhead span{font-size:14px;opacity:.95}
 .badge.promo{right:auto; left:8px; background:#7C3AED}
 .tag.promo{background:#7C3AED}
 .promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:#6D28D9; background:#F3EEFF; border-radius:8px; padding:5px 9px; width:fit-content}
@@ -1240,7 +1241,7 @@ function hashKey(){
     if(q) return q;
     /* קישור קצר: פרמטר בלי ערך הוא מק"ט, למשל ?5019 או ?5019&src=qr */
     for(const [k, v] of u){
-      if(v === "" && k !== "new" && /^[A-Za-z0-9_-]{1,30}$/.test(k)) return k;
+      if(v === "" && k !== "new" && k !== "awei" && /^[A-Za-z0-9_-]{1,30}$/.test(k)) return k;
     }
   }catch(e){}
   const pm = location.pathname.match(/\/product-([^\/]+)$/);
@@ -1548,6 +1549,10 @@ function render(){
         return ps.length ? section(c.name, "", ps) : "";
       }).join("");
     if(!body) body = `<div class="empty">הקטלוג יעודכן בקרוב</div>`;
+  } else if(view.cat === "awei"){
+    const aw = DB.products.filter(p => p.awei);
+    body = `<div class="awhead"><b>חדש בחי שיווק: הקולקציה של AWEI</b><span>🎁 על כל 10 יח' מקבלים 1 חינם · ובחלק מהמוצרים 5+1</span></div>` +
+      sortBar() + section(`מוצרי AWEI (${aw.length})`, "", sortList(aw));
   } else if(view.cat === "all"){
     body = sortBar() + section("כל המוצרים", "", sortList(DB.products));
   } else {
@@ -3479,7 +3484,9 @@ function storyCfg(){
   const s = (DB && DB.settings && DB.settings.stories) || {};
   return {on: s.on !== false, sec: [3, 5, 8].includes(+s.sec) ? +s.sec : 5, max: +s.max > 0 ? Math.min(60, +s.max) : 30};
 }
+let storyOnly = null;   /* "awei" – סטורי של מוצרי AWEI בלבד (קישור ?awei) */
 function storyList(){
+  if(storyOnly === "awei") return DB.products.filter(p => p.awei && p.stock).slice(0, 60);
   if(!storyCfg().on) return [];
   return groupList("new").filter(p => p.stock).slice(0, storyCfg().max);
 }
@@ -3706,6 +3713,7 @@ function storyTick(now){
 }
 function closeStories(){
   if(!sv) return;
+  storyOnly = null;
   cancelAnimationFrame(sv.raf);
   const added = sv.added, pushes = sv.pushes;
   sv.el.classList.remove("show", "sv-paused");
@@ -4627,7 +4635,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "129";
+const APP_VER = "130";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -4846,7 +4854,12 @@ function loadStats(){
   /* קישור ישיר לסטורי: .../Chai-shivuk/?new – נפתח מיד על המוצרים החדשים */
   try{
     const qs = new URLSearchParams(location.search);
-    if(qs.has("new") && !qs.get("p")){
+    if(qs.has("awei") && !qs.get("p")){                         /* קישור לסטטוס: .../?awei – רק מוצרי AWEI */
+      view.cat = "awei"; render();
+      history.pushState({}, "");
+      storyOnly = "awei";
+      setTimeout(() => openStories(), 60);
+    } else if(qs.has("new") && !qs.get("p")){
       history.pushState({}, "");                               /* "חזור" יסגור את הסטורי ויישאר באתר */
       setTimeout(() => openStories(), 60);
     }
