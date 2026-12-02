@@ -50,10 +50,15 @@ def split_color(name):
     return name, None
 
 
+PC = re.compile(r"HDMI|OTG|קורא כרטיסים|גיימינג|תיק למחשב|תחנת עגינה|\bHub", re.I)  # שייך לאביזרי מחשב
+
+
 def category(item):
+    if PC.search(item["name"]):
+        return ("misc", "sh-pc")
     for c in item.get("categories") or []:
         if c == "מעמדים":
-            return ("misc", "sh-car") if "רכב" in item["name"] else ("misc", "sh-pc")
+            return ("misc", "sh-car") if "רכב" in item["name"] else ("misc", "sh-home")
         if c in CAT:
             return CAT[c]
     return ("misc", None)
