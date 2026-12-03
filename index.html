@@ -766,12 +766,13 @@ function syncAweiView(){
   aweiMode = sig;
   const now = Date.now();
   const list = AWEI_ALL.filter(p => mode === "admin" || !hid.has(p.id)).map(p => { p.isNew = now < (p.newUntil || 0); p.hidden = hid.has(p.id); return p; });
-  /* מוצרי AWEI חדשים משולבים לסירוגין עם המוצרים שלנו בכל קטגוריה (כדי שיראו אותם), אחרי השבוע – בסוף */
+  /* מוצרי AWEI חדשים משולבים לסירוגין עם המוצרים שלנו בכל קטגוריה (כדי שיראו אותם), אחרי השבוע – בסוף.
+     מוצרי AWEI שאזלו – תמיד בסוף הרשימה */
   const own = DB.products.filter(p => !p.awei), q = {}, out = [];
-  list.filter(p => p.isNew).forEach(p => (q[p.cat] = q[p.cat] || []).push(p));
+  list.filter(p => p.isNew && p.stock).forEach(p => (q[p.cat] = q[p.cat] || []).push(p));
   own.forEach(p => { out.push(p); if(q[p.cat] && q[p.cat].length) out.push(q[p.cat].shift()); });
   Object.values(q).forEach(a => out.push(...a));
-  DB.products = out.concat(list.filter(p => !p.isNew));
+  DB.products = out.concat(list.filter(p => !p.isNew && p.stock), list.filter(p => !p.stock));
 }
 function interleave(a, b){ const o = []; for(let i = 0; i < Math.max(a.length, b.length); i++){ if(i < a.length) o.push(a[i]); if(i < b.length) o.push(b[i]); } return o; }
 function promoFree(p, qty){ return p && p.promo && p.promo.buy > 0 ? Math.floor(qty / p.promo.buy) * (p.promo.free || 1) : 0; }
@@ -1153,7 +1154,8 @@ function orderList(kind, list){
   const sorted = list.slice().sort((a, b) => idx(a.id) - idx(b.id));
   if(kind !== "new") return sorted;
   const inOrd = new Set(ord);              /* בשורת החדשים: מוצרי AWEI לסירוגין עם החדשים שלנו */
-  return interleave(sorted.filter(p => inOrd.has(p.id) || !p.awei), sorted.filter(p => !inOrd.has(p.id) && p.awei));
+  const mix = interleave(sorted.filter(p => inOrd.has(p.id) || !p.awei), sorted.filter(p => !inOrd.has(p.id) && p.awei));
+  return mix.filter(p => !p.awei || p.stock).concat(mix.filter(p => p.awei && !p.stock));   /* AWEI שאזל – בסוף */
 }
 function prependOrder(kind, id){
   const ord = savedOrder(kind);
@@ -4652,7 +4654,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "133";
+const APP_VER = "134";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
