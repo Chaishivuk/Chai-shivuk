@@ -178,6 +178,8 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .addbtn.lockbtn{background:#5B21B6; font-size:14px}
 .lockbar{display:block; width:100%; background:linear-gradient(90deg,#6D28D9,#4C1D95); color:#fff; text-align:center; font-size:14px; font-weight:700; padding:9px 12px; line-height:1.6; cursor:pointer}
 .lockbar b{background:#fff; color:#4C1D95; border-radius:999px; padding:2px 12px; margin-inline-start:8px; display:inline-block; white-space:nowrap}
+.lockbar.adm{background:#0F766E; font-size:13px; padding:6px 12px}
+.lockbar.adm b{color:#0F766E; cursor:pointer}
 .plock{font-size:14px; font-weight:800; color:#5B21B6; cursor:pointer}
 .addbtn.inc{background:#EAF7EF; color:var(--green-dark); display:flex; align-items:center; justify-content:space-between; padding:5px 8px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
@@ -789,10 +791,10 @@ async function loadPrices(){
     return;
   }
   let j = null, mode = null;
-  if(getStatsLink()){
+  if(getStatsLink() && !asGuest()){
     try{ j = await withTimeout(statsAct({act: "getprices"}), 9000); mode = "admin"; }catch(e){ j = null; }
   }
-  if(!j && custTok()){
+  if(!j && custTok() && !asGuest()){
     try{
       const r = await withTimeout(fetch(PRICE_API, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({act: "prices", tok: custTok()})}), 9000);
       if(r.status === 401) setCustTok("");
@@ -860,9 +862,17 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   openLogin();
 }, true);
+function asGuest(){ try{ return sessionStorage.getItem("chai-asguest") === "1"; }catch(e){ return false; } }
+function setAsGuest(on){ try{ on ? sessionStorage.setItem("chai-asguest", "1") : sessionStorage.removeItem("chai-asguest"); }catch(e){} location.reload(); }
 function lockBarHTML(){
-  return locked() ? `<button class="lockbar" data-login>🔒 המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
+  if(!lockOn()) return "";
+  /* במכשיר של המנהל (קישור סטטיסטיקה מחובר) המחירים מוצגים – אומרים את זה בבירור, ואפשר לראות את האתר כמו לקוח */
+  if(PRICE_MODE === "admin")
+    return `<div class="lockbar adm">🔓 מצב מנהל – רק אתה רואה מחירים<b data-asguest="1">לראות כמו לקוח</b></div>`;
+  const back = asGuest() ? `<div class="lockbar adm" style="padding:5px">👁 צפייה כלקוח<b data-asguest="0">חזרה למצב מנהל</b></div>` : "";
+  return locked() ? back + `<button class="lockbar" data-login>🔒 המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
 }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-asguest]"); if(b){ e.preventDefault(); setAsGuest(b.dataset.asguest === "1"); } });
 const LOCK_PRICE = `<span class="plock" data-login>🔒 מחיר ללקוחות</span>`;
 const LOCK_BTN = `<button class="addbtn lockbtn" data-login>🔒 כניסה למחיר</button>`;
 /* מוצר בלי שדות המחיר – לשמירה בקובץ הציבורי כשהנעילה דולקת */
@@ -4859,7 +4869,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "135";
+const APP_VER = "136";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
