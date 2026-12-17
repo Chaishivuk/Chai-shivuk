@@ -11,6 +11,9 @@ API = "https://awei-il.co.il/wp-json/arca-feed/v1/products"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "awei.json")
 IMG_DIR = "images/awei"
+DATA = os.path.join(ROOT, "data.json")
+PRICE_API = "https://chai-stats.ys0533126330.workers.dev/p"  # המחירים נשמרים גם שם (לנעילת מחירים ללקוחות)
+PRICE_FIELDS = ("price", "sale", "tier", "msrp")
 NEW_DAYS = 7
 NOTE = "זמן אספקה: עד 3 ימי עסקים"  # מוצג בדף המוצר, בסל ובהודעת ההזמנה
 MAX_IMGS = 3
@@ -92,6 +95,38 @@ def ex_vat(incl, rate):
     return round(incl / (1 + rate / 100), 2)
 
 
+def lock_on():
+    try:
+        return bool((json.load(open(DATA, encoding="utf-8")).get("settings") or {}).get("lock"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def push_prices(products, token):
+    """שולח את המחירים ל-Worker. מחזיר True אם הצליח."""
+    m = {p["id"]: {k: p.get(k) for k in PRICE_FIELDS if k in p} for p in products if p.get("price") is not None}
+    body = json.dumps({"act": "awei", "key": token, "awei": m}).encode()
+    for i in range(3):
+        try:
+            req = urllib.request.Request(PRICE_API, data=body, method="POST",
+                                         headers={"User-Agent": "chai-shivuk-sync/1.0", "Content-Type": "text/plain"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                print("prices pushed:", r.read().decode()[:80])
+                return True
+        except Exception as e:  # noqa: BLE001
+            print("price push failed:", e, file=sys.stderr)
+            time.sleep(3 * (i + 1))
+    return False
+
+
+def strip(p):
+    """כשהנעילה דולקת – בקובץ הציבורי אין מחירים; מסמנים רק שיש מבצע."""
+    o = {k: v for k, v in p.items() if k not in PRICE_FIELDS}
+    if p.get("sale") is not None:
+        o["onsale"] = True
+    return o
+
+
 def main():
     token = os.environ.get("AWEI_TOKEN")
     if not token:
@@ -155,6 +190,9 @@ def main():
         products.append(p)
 
     products.sort(key=lambda p: (-p["firstSeen"], p["sku"]))
+    push_prices(products, token)
+    if lock_on():
+        products = [strip(p) for p in products]
     out = {"source": "AWEI / ARCA Mobile", "count": len(products), "products": products}
     old = None
     if os.path.exists(OUT):

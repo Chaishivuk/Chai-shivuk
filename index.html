@@ -175,6 +175,10 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .ptier{font-size:12px; color:var(--green-dark); font-weight:600; background:#EAF7EF; border-radius:6px; padding:2px 7px; width:fit-content}
 .addbtn{margin-top:auto; background:var(--green); color:#fff; font-weight:700; border-radius:9px; padding:9px; transition:.15s}
 .addbtn:active{transform:scale(.97)}
+.addbtn.lockbtn{background:#5B21B6; font-size:14px}
+.lockbar{display:block; width:100%; background:linear-gradient(90deg,#6D28D9,#4C1D95); color:#fff; text-align:center; font-size:14px; font-weight:700; padding:9px 12px; line-height:1.6; cursor:pointer}
+.lockbar b{background:#fff; color:#4C1D95; border-radius:999px; padding:2px 12px; margin-inline-start:8px; display:inline-block; white-space:nowrap}
+.plock{font-size:14px; font-weight:800; color:#5B21B6; cursor:pointer}
 .addbtn.inc{background:#EAF7EF; color:var(--green-dark); display:flex; align-items:center; justify-content:space-between; padding:5px 8px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
 .badge{position:absolute; top:8px; right:8px; z-index:2; font-size:11.5px; font-weight:700; color:#fff; border-radius:6px; padding:3px 8px}
@@ -756,6 +760,180 @@ async function loadAwei(){
   }catch(e){ AWEI_ALL = []; }
   aweiMode = null; syncAweiView();
 }
+/* ===== מחירים ללקוחות בלבד – סיסמה אחת לכולם =====
+   כש-DB.settings.lock דולק המחירים לא נמצאים בקבצים הציבוריים (data.json / awei.json) אלא רק ב-Worker.
+   לקוח שמקליד את הסיסמה מקבל כרטיס כניסה (90 יום), ואיתו המחירים נטענים מה-Worker.
+   מנהל עם קישור הסטטיסטיקה מקבל את המחירים ישירות, ושמירה שולחת אותם ל-Worker ולא לקובץ הציבורי. */
+const PRICE_API = "https://chai-stats.ys0533126330.workers.dev/p";
+let PRICES_OK = false, PRICE_MODE = null, ADMIN_PW = "";
+function lockOn(){ return !!(DB && DB.settings && DB.settings.lock); }
+function locked(){ return lockOn() && !PRICES_OK; }
+function isSale(p){ return p.sale != null || (!PRICES_OK && !!p.onsale); }
+function custTok(){ try{ return localStorage.getItem("chai-tok") || ""; }catch(e){ return ""; } }
+function setCustTok(t){ try{ t ? localStorage.setItem("chai-tok", t) : localStorage.removeItem("chai-tok"); }catch(e){} }
+function applyPriceMap(list, m){
+  list.forEach(p => {
+    const e = m[p.id]; if(!e) return;
+    p.price = e.price;
+    if(e.sale != null) p.sale = e.sale; else delete p.sale;
+    if(e.tier) p.tier = e.tier; else delete p.tier;
+    if(e.msrp != null) p.msrp = e.msrp; else delete p.msrp;
+  });
+}
+function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]); }
+async function loadPrices(){
+  PRICES_OK = false; PRICE_MODE = null;
+  if(!lockOn()){
+    /* אחרי ביטול נעילה, עד שהסנכרון הבא מחזיר מחירים ל-awei.json – לא מציגים מוצר AWEI בלי מחיר */
+    if(AWEI_ALL.some(p => p.price == null)){ AWEI_ALL = AWEI_ALL.filter(p => p.price != null); aweiMode = null; syncAweiView(); }
+    return;
+  }
+  let j = null, mode = null;
+  if(getStatsLink()){
+    try{ j = await withTimeout(statsAct({act: "getprices"}), 9000); mode = "admin"; }catch(e){ j = null; }
+  }
+  if(!j && custTok()){
+    try{
+      const r = await withTimeout(fetch(PRICE_API, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({act: "prices", tok: custTok()})}), 9000);
+      if(r.status === 401) setCustTok("");
+      else if(r.ok){ j = await r.json(); mode = "cust"; }
+    }catch(e){}
+  }
+  if(!j || !j.own || !j.awei) return;
+  applyPriceMap(DB.products.filter(p => !p.awei), j.own);
+  applyPriceMap(AWEI_ALL, j.awei);
+  AWEI_ALL = AWEI_ALL.filter(p => p.price != null);      /* מוצר AWEI שעוד אין לו מחיר – לא מוצג */
+  aweiMode = null; syncAweiView();
+  PRICES_OK = true; PRICE_MODE = mode;
+  if(mode === "admin") ADMIN_PW = j.pw || "";
+}
+async function custLogin(pw){
+  let r;
+  try{
+    r = await withTimeout(fetch(PRICE_API, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({act: "login", pw: String(pw || "").trim()})}), 12000);
+  }catch(e){ throw "net"; }
+  if(r.status === 401) throw "bad";
+  if(r.status === 429) throw "limit";
+  if(!r.ok) throw "net";
+  const j = await r.json().catch(() => ({}));
+  if(!j.tok) throw "net";
+  setCustTok(j.tok);
+  await loadPrices();
+  if(!PRICES_OK) throw "net";
+}
+function openLogin(){
+  const m = ensureModal();
+  const num = !(DB && DB.settings && DB.settings.lockNum === false);
+  m.innerHTML = `<div class="mbox" style="max-width:380px;text-align:center"><h3>🔒 כניסת לקוחות</h3>
+    <div class="hint" style="margin-bottom:12px;font-size:14px">המחירים באתר מוצגים ללקוחות בלבד.<br>הקלידו את הסיסמה שקיבלתם מאיתנו:</div>
+    <div class="fld"><input id="lg_pw" type="password" ${num ? 'inputmode="numeric"' : ""} autocomplete="current-password" dir="ltr" placeholder="סיסמה" style="text-align:center;font-size:19px;letter-spacing:2px"></div>
+    <div class="err" id="lg_err" style="display:none;margin:8px 0"></div>
+    <div class="mact"><button class="save" id="lg_go">כניסה</button><button class="cancel" id="lg_x">ביטול</button></div>
+    <div class="hint" style="margin-top:14px">אין לכם סיסמה? <a href="https://wa.me/972528864040?text=${encodeURIComponent("שלום, אשמח לקבל סיסמה לצפייה במחירים באתר חי שיווק")}" target="_blank" rel="noopener" style="color:#16A34A;font-weight:700">בקשו בוואטסאפ</a></div>
+  </div>`;
+  m.classList.add("show");
+  const inp = $("#lg_pw"), err = $("#lg_err"), go = $("#lg_go");
+  setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60);
+  $("#lg_x").onclick = () => m.classList.remove("show");
+  const submit = async () => {
+    const v = inp.value.trim();
+    if(!v){ inp.focus(); return; }
+    go.disabled = true; go.textContent = "בודק..."; err.style.display = "none";
+    try{
+      await custLogin(v);
+      m.classList.remove("show");
+      render();
+      toast("ברוכים הבאים! המחירים מוצגים עכשיו ✓");
+    }catch(e){
+      err.textContent = e === "bad" ? "הסיסמה שגויה – נסו שוב" : e === "limit" ? "יותר מדי ניסיונות – נסו שוב בעוד שעה" : "אין חיבור כרגע – נסו שוב בעוד רגע";
+      err.style.display = "block";
+      go.disabled = false; go.textContent = "כניסה";
+    }
+  };
+  go.onclick = submit;
+  inp.onkeydown = e => { if(e.key === "Enter") submit(); };
+}
+/* כל כפתור עם data-login (מחיר נעול / "כניסה למחיר") פותח את חלון הכניסה */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-login]");
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  openLogin();
+}, true);
+function lockBarHTML(){
+  return locked() ? `<button class="lockbar" data-login>🔒 המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
+}
+const LOCK_PRICE = `<span class="plock" data-login>🔒 מחיר ללקוחות</span>`;
+const LOCK_BTN = `<button class="addbtn lockbtn" data-login>🔒 כניסה למחיר</button>`;
+/* מוצר בלי שדות המחיר – לשמירה בקובץ הציבורי כשהנעילה דולקת */
+function stripPrices(p){
+  const o = {...p}, on = o.sale != null;
+  delete o.price; delete o.sale; delete o.tier; delete o.msrp; delete o.onsale;
+  if(on) o.onsale = true;
+  return o;
+}
+async function pushPrices(prods, log){
+  const own = {};
+  prods.forEach(p => {
+    if(p.price == null || p.price === "" || isNaN(+p.price)) return;
+    const e = {price: +p.price, sale: p.sale == null || p.sale === "" ? null : +p.sale, tier: p.tier && p.tier.qty ? {qty: +p.tier.qty, price: +p.tier.price} : null};
+    if(p.msrp != null && p.msrp !== "") e.msrp = +p.msrp;
+    own[p.id] = e;
+  });
+  const logp = {};
+  (Array.isArray(log) ? log : []).forEach(e => { if(e && e.t && e.id && e.price != null && !isNaN(+e.price)) logp[e.t + "|" + e.id] = +e.price; });
+  const u = new URL(getStatsLink()); u.searchParams.set("act", "setprices");
+  const r = await fetch(u.toString(), {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({own, logp}), cache: "no-store"});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok || !j.ok) throw new Error("prices " + r.status);
+  return j;
+}
+function entryLink(pw){ return location.origin + BASE_PATH + "?pw=" + encodeURIComponent(pw); }
+function openLockPanel(){
+  const m = $("#modal");
+  const on = lockOn(), admin = PRICE_MODE === "admin" || (!on && !!getStatsLink());
+  m.innerHTML = `<div class="mbox"><h3>🔒 מחירים ללקוחות בלבד</h3>
+    ${!getStatsLink() ? `<div class="err" style="margin-bottom:10px">כדי לנהל את הסיסמה צריך קודם לחבר במכשיר הזה את קישור הסטטיסטיקה (📊 סטטיסטיקת כניסות).</div>` : ""}
+    <div class="hint" style="margin-bottom:10px;font-size:14px">כשהנעילה דולקת – מבקרים רואים מוצרים ותמונות בלי מחירים. לקוח שמקליד את הסיסמה רואה הכול ויכול להזמין. הסיסמה אחת לכולם.</div>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:12px"><input type="checkbox" id="lk_on" ${on ? "checked" : ""} ${admin ? "" : "disabled"}> נעילת מחירים פעילה</label>
+    <div class="fld"><label>הסיסמה ללקוחות</label>
+      <input id="lk_pw" dir="ltr" value="${esc(ADMIN_PW)}" placeholder="${admin ? "טוען..." : ""}" ${admin ? "" : "disabled"}>
+      <div class="hint">שינוי הסיסמה מנתק את כל הלקוחות שנכנסו עם הסיסמה הקודמת.</div>
+    </div>
+    <button class="abtn" id="lk_copy" style="width:100%;margin-bottom:8px">📋 העתקת קישור כניסה ללקוח (נכנס בלי להקליד)</button>
+    <div class="mact"><button class="save" id="lk_save" ${admin ? "" : "disabled"}>שמירה</button><button class="cancel" id="lk_back">← חזרה להגדרות</button></div>
+  </div>`;
+  m.classList.add("show");
+  $("#lk_back").onclick = openSettings;
+  if(admin && !ADMIN_PW) statsAct({act: "getprices"}).then(j => { ADMIN_PW = j.pw || ""; const i = $("#lk_pw"); if(i){ i.value = ADMIN_PW; i.placeholder = ""; } }).catch(() => {});
+  $("#lk_copy").onclick = async () => {
+    const pw = $("#lk_pw").value.trim() || ADMIN_PW;
+    if(!pw){ toast("אין סיסמה עדיין"); return; }
+    try{ await navigator.clipboard.writeText(entryLink(pw)); toast("הקישור הועתק – אפשר לשלוח ללקוח בוואטסאפ"); }
+    catch(e){ prompt("העתיקו את הקישור:", entryLink(pw)); }
+  };
+  $("#lk_save").onclick = async () => {
+    const pw = $("#lk_pw").value.trim(), want = $("#lk_on").checked;
+    if(pw.length < 4){ toast("סיסמה קצרה מדי – לפחות 4 תווים"); return; }
+    try{
+      if(pw !== ADMIN_PW){
+        const u = new URL(getStatsLink()); u.searchParams.set("act", "setpw");
+        const r = await fetch(u.toString(), {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({pw}), cache: "no-store"});
+        const j = await r.json().catch(() => ({}));
+        if(!r.ok || !j.ok) throw 0;
+        ADMIN_PW = pw;
+      }
+    }catch(e){ toast("שינוי הסיסמה נכשל – נסו שוב"); return; }
+    DB.settings.lockNum = /^\d+$/.test(pw);
+    if(want !== on){
+      if(want){ PRICES_OK = true; PRICE_MODE = "admin"; }
+      DB.settings.lock = want;
+      if(!(await saveDB())){ DB.settings.lock = on; return; }
+    }else if(await saveDB() === false) return;
+    toast(want ? "נשמר – המחירים מוצגים ללקוחות בלבד" : "נשמר – המחירים גלויים לכולם");
+    openSettings();
+  };
+}
 function aweiHidden(){ const a = DB && DB.settings && DB.settings.aweiHidden; return new Set(Array.isArray(a) ? a : []); }
 /* בחנות – בלי מוצרים שהוסתרו. בניהול – כולם, כדי שאפשר יהיה להחזיר */
 function syncAweiView(){
@@ -810,6 +988,10 @@ function b64Unicode(str){
 }
 async function saveDB(){
   if(!ghToken()){ toast("חסר מפתח גישה – התחבר מחדש לניהול"); return false; }
+  if(lockOn() && PRICE_MODE !== "admin"){
+    toast("המחירים נעולים – כדי לשמור צריך לחבר במכשיר הזה את קישור הסטטיסטיקה");
+    return false;
+  }
   toast("שומר...");
   try{
     for(const [path, b64] of Object.entries(pendingImgs)){
@@ -817,7 +999,13 @@ async function saveDB(){
     }
     pendingImgs = {};
     await mergeRemote();
-    dbSha = await ghPut("data.json", b64Unicode(JSON.stringify({...DB, products: DB.products.filter(p => !p.awei)})), "עדכון קטלוג");
+    const own = DB.products.filter(p => !p.awei);
+    /* המחירים נשמרים גם ב-Worker. כשהנעילה דולקת – רק שם, והקובץ הציבורי נשמר בלי מחירים */
+    if(lockOn()) await pushPrices(own, DB.log);
+    else if(getStatsLink()) pushPrices(own, DB.log).catch(() => {});
+    const doc = {...DB, products: lockOn() ? own.map(stripPrices) : own};
+    if(lockOn() && Array.isArray(DB.log)) doc.log = DB.log.map(e => { const o = {...e}; delete o.price; return o; });
+    dbSha = await ghPut("data.json", b64Unicode(JSON.stringify(doc)), "עדכון קטלוג");
     toast("נשמר! השינוי יופיע לכולם תוך כדקה");
     return true;
   }catch(e){
@@ -847,7 +1035,7 @@ async function mergeRemote(){
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const nis = n => "₪" + Number(n).toLocaleString("he-IL", {maximumFractionDigits: 2});
+const nis = n => (n == null || n === "" || !isFinite(+n)) ? "—" : "₪" + Number(n).toLocaleString("he-IL", {maximumFractionDigits: 2});
 
 /* ===== חיפוש סלחני – שגיאות כתיב + שמות באנגלית שנכתבים בעברית ===== */
 function normText(s){
@@ -1139,7 +1327,7 @@ function giftLines(total){
 }
 function vatBanner(){
   const t = vatText();
-  const gb = giftBannerHTML();
+  const gb = giftBannerHTML() + lockBarHTML();
   if(!t.trim()) return gb;
   const rows = t.split("\n").filter(x => x.trim()).map(x => `<div>${esc(x)}</div>`).join("");
   return `<div class="vat">${rows}</div>` + gb;
@@ -1178,7 +1366,7 @@ function dailyMix(list){
   return a;
 }
 function groupList(kind){
-  return orderList(kind, DB.products.filter(kind === "sale" ? (p => p.sale != null && p.stock) : (p => p.isNew)));
+  return orderList(kind, DB.products.filter(kind === "sale" ? (p => isSale(p) && p.stock) : (p => p.isNew)));
 }
 function vatNote(p){
   if(p.vatIncl) return `<div class="vatnote">המחיר כולל מע"מ</div>`;
@@ -1203,6 +1391,7 @@ function sortList(ps){
   return ps;
 }
 function sortBar(){
+  if(locked()){ view.sort = null; return ""; }
   const o = v => view.sort === v ? "on" : "";
   return `<div class="chips sortbar" style="padding:10px 0 0;margin:0;max-width:none">
     <span class="sortlbl">מיון:</span>
@@ -1310,8 +1499,8 @@ function productUrl(p){
 }
 async function shareProduct(p){
   const url = productUrl(p);
-  const priceTxt = (p.sale != null ? nis(p.sale) : nis(p.price));
-  const text = `${p.name}\nמק"ט ${p.sku} · ${priceTxt}\n${url}`;
+  const priceTxt = locked() || p.price == null ? "" : " · " + (p.sale != null ? nis(p.sale) : nis(p.price));
+  const text = `${p.name}\nמק"ט ${p.sku}${priceTxt}\n${url}`;
   if(navigator.share){
     try{ await navigator.share({title: p.name, text: text}); return; }catch(e){ if(e && e.name === "AbortError") return; }
   }
@@ -1656,12 +1845,13 @@ function card(p){
     ? `<img src="${p.img}"${p.th ? ` srcset="${p.th} 320w, ${p.img} 500w" sizes="(max-width: 700px) 42vw, 230px"` : ""} alt="${esc(p.name)}" decoding="async"` +
       (first ? ` loading="eager" fetchpriority="high">` : ` loading="lazy">`)
     : `<span class="noimg">ללא תמונה</span>`;
-  const badge = (p.sale != null ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "")) +
+  const badge = (isSale(p) ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "")) +
     (p.promo && p.stock ? `<span class="badge promo">${esc(p.promo.label)}</span>` : "");
-  const prices = (p.sale != null && p.sale !== p.price)
+  const lk = locked();
+  const prices = lk ? LOCK_PRICE : (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice">${nis(basePrice(p))}</span>`;
-  const tier = p.tier ? `<span class="ptier">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</span>` : "";
+  const tier = p.tier && !lk ? `<span class="ptier">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</span>` : "";
   if(!p.stock){
     return `<div class="pcard oos">
       ${badge}<div class="oosband">אזל במלאי</div>
@@ -1676,7 +1866,7 @@ function card(p){
       </div>
     </div>`;
   }
-  const btn = optReq(p)
+  const btn = lk ? LOCK_BTN : optReq(p)
     ? `<button class="addbtn" data-open="${p.id}">${qty ? `בסל: ${qty} · שינוי` : `בחירת ${esc(optName(p))}`}</button>`
     : qty === 0
     ? `<button class="addbtn" data-add="${p.id}">הוסף לסל</button>`
@@ -1895,16 +2085,18 @@ function renderProduct(){
       </div>
     </div>` : "";
   const imgs = [p.img, ...(p.imgs || [])].filter(Boolean);
-  const badge = (p.sale != null ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
+  const badge = (isSale(p) ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
     (p.promo && p.stock ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
-  const prices = (p.sale != null && p.sale !== p.price)
+  const lk = locked();
+  const prices = lk ? `<span class="plock" data-login style="font-size:17px">🔒 המחיר מוצג ללקוחות בלבד – לחצו לכניסה</span>` : (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice" style="font-size:22px">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice" style="font-size:22px">${nis(basePrice(p))}</span>`;
-  const tier = p.tier ? `<div class="ptier" style="margin-top:6px">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</div>` : "";
-  const tierBtn = (p.tier && p.stock && qty < p.tier.qty && !optReq(p))
+  const tier = p.tier && !lk ? `<div class="ptier" style="margin-top:6px">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</div>` : "";
+  const tierBtn = (!lk && p.tier && p.stock && qty < p.tier.qty && !optReq(p))
     ? `<button class="tierbtn" data-tierk="${esc(key)}" data-tierq="${p.tier.qty}">⚡ הוסף ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</button>` : "";
   let btn;
   if(!p.stock) btn = `<button class="oosbtn" disabled>אזל במלאי</button><button class="notifybtn" data-notify="${p.id}">🔔 עדכנו אותי כשהמוצר חוזר למלאי</button>`;
+  else if(lk) btn = `<button class="addbtn lockbtn" data-login style="width:100%;padding:12px;font-size:16px">🔒 כניסה עם סיסמה לצפייה במחיר ולהזמנה</button>`;
   else if(req){
     const tot = pidQty(p.id);
     btn = `<div class="optlist"><div class="oh">בחרו ${esc(optName(p))} וכמות לכל אחד:</div>
@@ -2141,6 +2333,11 @@ function updateCartUI(){
   if(n === 0){ bar.classList.remove("show"); closeCart(); return; }
   bar.classList.add("show");
   $("#cbcount").textContent = n + " פריטים";
+  if(locked()){
+    $("#cbsum").textContent = "🔒 כניסה למחירים";
+    const c0 = $("#cbnudge"); if(c0) c0.style.display = "none";
+    return;
+  }
   const k = cartCalc();
   $("#cbsum").textContent = nis(k.total);
   const cbn = $("#cbnudge");
@@ -2202,6 +2399,7 @@ function caseOffersHTML(items){
       <button data-caseadd="${esc(x.k)}" data-caseq="${x.q}">+ הוסף ${x.q}</button></div>`).join("")}</div></div>`;
 }
 function openCart(){
+  if(locked()){ openLogin(); return; }
   const list = $("#dlist");
   const _items = cartItems();
   const ds = document.querySelector("#drawer .dsum"), cb = $("#clearcart");
@@ -3619,9 +3817,9 @@ function storyShow(){
   svTrack("story-" + p.id);
   sv.el.querySelectorAll(".sv-bar i").forEach((b, j) => b.style.width = j < sv.i ? "100%" : "0%");
   $("#sv-pos").textContent = `${sv.i + 1} מתוך ${sv.list.length}`;
-  const badge = p.sale != null ? `<span class="sv-badge sale">${saleLabel(p)}</span>` : `<span class="sv-badge">חדש</span>`;
+  const badge = isSale(p) ? `<span class="sv-badge sale">${saleLabel(p)}</span>` : `<span class="sv-badge">חדש</span>`;
   $("#sv-card").innerHTML = (p.img ? `<img src="${p.img}" alt="${esc(p.name)}">` : `<span class="noimg">ללא תמונה</span>`) + badge;
-  const price = (p.sale != null && p.sale !== p.price)
+  const price = locked() ? "🔒 מחיר ללקוחות" : (p.sale != null && p.sale !== p.price)
     ? `${nis(p.sale)}<span class="sv-old">${nis(p.price)}</span>` : nis(basePrice(p));
   const cols = (Array.isArray(p.colors) ? p.colors : []).filter(c => c.s !== false);
   $("#sv-info").innerHTML = `
@@ -3669,6 +3867,11 @@ function svBuy(pop){
   const box = $("#sv-buy");
   if(!box) return;
   const sp = sv.list[sv.i];
+  if(locked()){
+    box.innerHTML = `<button class="sv-add" id="sv-login">🔒 כניסה למחיר</button>`;
+    $("#sv-login").onclick = () => { closeStories(); openLogin(); };
+    return;
+  }
   if(optReq(sp)){                       /* מוצר עם בחירת דגם – בוחרים בעמוד המוצר */
     box.innerHTML = `<button class="sv-add" id="sv-pick">בחירת ${esc(optName(sp))} ←</button>`;
     $("#sv-pick").onclick = () => { closeStories(); openProduct(sp.id); };
@@ -3892,6 +4095,7 @@ function openSettings(){
     <button class="abtn" id="setordnew" style="width:100%;margin-bottom:8px">↕ סדר המוצרים החדשים</button>
     <button class="abtn" id="setpromo" style="width:100%;margin-bottom:8px">🎟️ הנחות וקופונים</button>
     <button class="abtn" id="setstory" style="width:100%;margin-bottom:8px">📸 סטורי "חדשים"</button>
+    <button class="abtn" id="setlock" style="width:100%;margin-bottom:8px">🔒 מחירים ללקוחות בלבד ${lockOn() ? "(פעיל)" : "(כבוי)"}</button>
     <button class="abtn" id="setstats" style="width:100%;margin-bottom:8px">📊 סטטיסטיקת כניסות</button>
     <button class="abtn" id="sethist" style="width:100%;margin-bottom:12px">📜 היסטוריית מוצרים</button>
     <div class="mact"><button class="save" id="setsave">שמירה</button><button class="cancel" id="setcancel">ביטול</button></div>
@@ -3901,6 +4105,7 @@ function openSettings(){
   $("#setpromo").onclick = openPromo;
   $("#setstory").onclick = openStorySettings;
   $("#setstats").onclick = openStats;
+  $("#setlock").onclick = openLockPanel;
   $("#setquick").onclick = openQuickPicker;
   $("#setordsale").onclick = () => openOrderManager("sale");
   $("#setordnew").onclick = () => openOrderManager("new");
@@ -4654,7 +4859,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "134";
+const APP_VER = "135";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -4859,8 +5064,25 @@ function loadStats(){
 (async function(){
   ensureLatest();
   initA11y();
+  /* קישור כניסה ללקוח: ?pw=… – נכנסים אוטומטית ומוחקים את הסיסמה מהכתובת */
+  let entryPw = null;
+  try{
+    const q0 = new URLSearchParams(location.search);
+    if(q0.has("pw")){
+      entryPw = q0.get("pw");
+      q0.delete("pw");
+      const rest = [...q0].map(([k, v]) => v ? k + "=" + encodeURIComponent(v) : k).join("&");
+      history.replaceState(history.state, "", BASE_PATH + (rest ? "?" + rest : "") + location.hash);
+    }
+  }catch(e){}
   await loadDB();
   await loadAwei();
+  await loadPrices();
+  if(entryPw && locked()){
+    try{ await custLogin(entryPw); setTimeout(() => toast("ברוכים הבאים! המחירים מוצגים ✓"), 400); }
+    catch(e){ setTimeout(() => { openLogin(); const er = $("#lg_err"); if(er){ er.textContent = e === "bad" ? "הסיסמה בקישור לא בתוקף – הקלידו את הסיסמה העדכנית" : "לא הצלחנו להיכנס – נסו שוב"; er.style.display = "block"; } }, 300); }
+  }
+  if(isAdminRoute() && lockOn() && PRICE_MODE !== "admin") setTimeout(() => toast("🔒 המחירים נעולים – לעריכה צריך לחבר את קישור הסטטיסטיקה במכשיר הזה"), 800);
   loadStats();
   if(DB && DB.products){
     const ids = new Set(DB.products.map(p => p.id));

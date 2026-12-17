@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
+  # שינוי בקטלוג (למשל הדלקה/כיבוי של נעילת המחירים) – מסנכרנים מיד כדי ש-awei.json יתאים
+  push:
+    branches: [main]
+    paths: [data.json]
 
 permissions:
   contents: write
