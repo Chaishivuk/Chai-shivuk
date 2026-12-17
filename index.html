@@ -771,8 +771,10 @@ let PRICES_OK = false, PRICE_MODE = null, ADMIN_PW = "";
 function lockOn(){ return !!(DB && DB.settings && DB.settings.lock); }
 function locked(){ return lockOn() && !PRICES_OK; }
 function isSale(p){ return p.sale != null || (!PRICES_OK && !!p.onsale); }
-function custTok(){ try{ return localStorage.getItem("chai-tok") || ""; }catch(e){ return ""; } }
-function setCustTok(t){ try{ t ? localStorage.setItem("chai-tok", t) : localStorage.removeItem("chai-tok"); }catch(e){} }
+/* בצפייה כלקוח (מנהל) – כרטיס הכניסה נשמר רק בזיכרון, כדי שלא יישאר במכשיר */
+let memTok = "";
+function custTok(){ if(asGuest()) return memTok; try{ return localStorage.getItem("chai-tok") || ""; }catch(e){ return ""; } }
+function setCustTok(t){ if(asGuest()){ memTok = t || ""; return; } try{ t ? localStorage.setItem("chai-tok", t) : localStorage.removeItem("chai-tok"); }catch(e){} }
 function applyPriceMap(list, m){
   list.forEach(p => {
     const e = m[p.id]; if(!e) return;
@@ -794,7 +796,7 @@ async function loadPrices(){
   if(getStatsLink() && !asGuest()){
     try{ j = await withTimeout(statsAct({act: "getprices"}), 9000); mode = "admin"; }catch(e){ j = null; }
   }
-  if(!j && custTok() && !asGuest()){
+  if(!j && custTok()){
     try{
       const r = await withTimeout(fetch(PRICE_API, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({act: "prices", tok: custTok()})}), 9000);
       if(r.status === 401) setCustTok("");
@@ -4869,7 +4871,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "136";
+const APP_VER = "137";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
