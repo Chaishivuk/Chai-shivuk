@@ -4871,7 +4871,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "137";
+const APP_VER = "138";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -5088,8 +5088,15 @@ function loadStats(){
     }
   }catch(e){}
   await loadDB();
-  await loadAwei();
-  await loadPrices();
+  /* AWEI והמחירים נטענים במקביל. אם זה לוקח יותר מ-2.5 שניות (רשת איטית / סינון שחוסם את הגשר)
+     מציגים את האתר מיד ומשלימים את המחירים כשהם מגיעים – בלי מסך לבן */
+  const extraP = Promise.all([loadAwei(), loadPrices()]).catch(() => {});
+  const fast = await Promise.race([extraP.then(() => true), sleep(2500).then(() => false)]);
+  if(!fast){
+    try{ applyHash(); render(); }catch(e){}
+    hideSplash();
+    await extraP;
+  }
   if(entryPw && locked()){
     try{ await custLogin(entryPw); setTimeout(() => toast("ברוכים הבאים! המחירים מוצגים ✓"), 400); }
     catch(e){ setTimeout(() => { openLogin(); const er = $("#lg_err"); if(er){ er.textContent = e === "bad" ? "הסיסמה בקישור לא בתוקף – הקלידו את הסיסמה העדכנית" : "לא הצלחנו להיכנס – נסו שוב"; er.style.display = "block"; } }, 300); }
