@@ -264,6 +264,10 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .a11yhdr{width:38px; height:38px; flex:0 0 auto; border-radius:10px; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center}
 .a11yhdr svg{width:22px; height:22px; fill:#fff}
 .hdrend{display:flex; align-items:center; gap:8px}
+.eyehdr{width:38px; height:38px; flex:0 0 auto; border-radius:10px; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center}
+.eyehdr svg{width:22px; height:22px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.eyehdr.on{background:#F59E0B}
+html.hidep #cartbar{display:none !important}
 .reorderbar{display:flex; align-items:center; gap:10px; margin:12px 0 4px; background:#EAF7EF; border:1.5px solid #BBE5C8; border-radius:14px; padding:10px 12px}
 .reorderbar .t{flex:1; min-width:0; font-size:13.5px; font-weight:700; color:var(--green-dark)}
 .reorderbar .t span{display:block; font-weight:600; color:var(--muted); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -769,7 +773,27 @@ async function loadAwei(){
 const PRICE_API = "https://chai-stats.ys0533126330.workers.dev/p";
 let PRICES_OK = false, PRICE_MODE = null, ADMIN_PW = "";
 function lockOn(){ return !!(DB && DB.settings && DB.settings.lock); }
-function locked(){ return lockOn() && !PRICES_OK; }
+/* מצב תצוגה: הסתרת מחירים בלחיצה – כדי להראות מוצרים ללקוח בלי שיראה מחירים. נשמר רק במכשיר הזה */
+let HIDEP = (() => { try{ return localStorage.getItem("chai-hidep") === "1"; }catch(e){ return false; } })();
+if(HIDEP) document.documentElement.classList.add("hidep");
+function realLocked(){ return lockOn() && !PRICES_OK; }
+function locked(){ return HIDEP || realLocked(); }
+function setHideP(v){
+  HIDEP = !!v;
+  try{ v ? localStorage.setItem("chai-hidep", "1") : localStorage.removeItem("chai-hidep"); }catch(e){}
+  document.documentElement.classList.toggle("hidep", HIDEP);
+  if(HIDEP) closeCart();
+  render();
+  toast(HIDEP ? "המחירים מוסתרים" : "המחירים מוצגים");
+}
+function eyeBtn(){
+  if(!HIDEP && realLocked()) return "";      /* מי שלא רואה מחירים ממילא – לא צריך את הכפתור */
+  const eye = HIDEP
+    ? `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`
+    : `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  return `<button class="eyehdr${HIDEP ? " on" : ""}" data-hidep aria-label="${HIDEP ? "הצגת מחירים" : "הסתרת מחירים"}" title="${HIDEP ? "הצגת מחירים" : "הסתרת מחירים"}">${eye}</button>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hidep]"); if(b){ e.preventDefault(); setHideP(!HIDEP); } });
 function isSale(p){ return p.sale != null || (!PRICES_OK && !!p.onsale); }
 /* בצפייה כלקוח (מנהל) – כרטיס הכניסה נשמר רק בזיכרון, כדי שלא יישאר במכשיר */
 let memTok = "";
@@ -867,6 +891,7 @@ document.addEventListener("click", e => {
 function asGuest(){ try{ return sessionStorage.getItem("chai-asguest") === "1"; }catch(e){ return false; } }
 function setAsGuest(on){ try{ on ? sessionStorage.setItem("chai-asguest", "1") : sessionStorage.removeItem("chai-asguest"); }catch(e){} location.reload(); }
 function lockBarHTML(){
+  if(HIDEP) return "";
   if(!lockOn()) return "";
   /* במכשיר של המנהל (קישור סטטיסטיקה מחובר) המחירים מוצגים – אומרים את זה בבירור, ואפשר לראות את האתר כמו לקוח */
   if(PRICE_MODE === "admin")
@@ -875,8 +900,8 @@ function lockBarHTML(){
   return locked() ? back + `<button class="lockbar" data-login>🔒 המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-asguest]"); if(b){ e.preventDefault(); setAsGuest(b.dataset.asguest === "1"); } });
-const LOCK_PRICE = `<span class="plock" data-login>🔒 מחיר ללקוחות</span>`;
-const LOCK_BTN = `<button class="addbtn lockbtn" data-login>🔒 כניסה למחיר</button>`;
+function lockPrice(){ return HIDEP ? "" : `<span class="plock" data-login>🔒 מחיר ללקוחות</span>`; }
+function lockBtn(){ return HIDEP ? "" : `<button class="addbtn lockbtn" data-login>🔒 כניסה למחיר</button>`; }
 /* מוצר בלי שדות המחיר – לשמירה בקובץ הציבורי כשהנעילה דולקת */
 function stripPrices(p){
   const o = {...p}, on = o.sale != null;
@@ -1339,7 +1364,7 @@ function giftLines(total){
 }
 function vatBanner(){
   const t = vatText();
-  const gb = giftBannerHTML() + lockBarHTML();
+  const gb = (HIDEP ? "" : giftBannerHTML()) + lockBarHTML();
   if(!t.trim()) return gb;
   const rows = t.split("\n").filter(x => x.trim()).map(x => `<div>${esc(x)}</div>`).join("");
   return `<div class="vat">${rows}</div>` + gb;
@@ -1392,7 +1417,7 @@ function optReq(p){ return !!(p && p.optRequired && Array.isArray(p.colors) && p
 /* מחיר לצרכן (כולל מע"מ) – מוצג רק כשהוא גבוה מהמחיר שלנו כולל מע"מ */
 function showMsrp(){ return !!(DB && DB.settings && DB.settings.showMsrp); }   /* כבוי כברירת מחדל – מדליקים בהגדרות */
 function msrpLine(p, full){
-  if(!showMsrp()) return "";
+  if(!showMsrp() || HIDEP) return "";
   const ours = basePrice(p) * (needsVat(p) ? 1 + vatRate() : 1);
   if(!(p.msrp > ours * 1.05)) return "";
   return `<div class="pmsrp">מחיר לצרכן <b>${nis(p.msrp)}</b>${full ? " (כולל מע\"מ)" : ""}</div>`;
@@ -1786,7 +1811,7 @@ function render(){
           <button class="menubtn" id="menubtn" aria-label="קטגוריות"><span></span><span></span><span></span></button>
           <div><div class="bsd">בס"ד</div><div class="logo">חי <b>שיווק</b></div></div>
         </div>
-        <span class="hdrend"><button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
+        <span class="hdrend">${eyeBtn()}<button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
       </div>
       <div class="searchwrap">
         <input id="search" placeholder="חיפוש לפי שם או מק&quot;ט..." value="${esc(view.q)}">
@@ -1860,7 +1885,7 @@ function card(p){
   const badge = (isSale(p) ? `<span class="badge sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="badge new">חדש</span>` : "")) +
     (p.promo && p.stock ? `<span class="badge promo">${esc(p.promo.label)}</span>` : "");
   const lk = locked();
-  const prices = lk ? LOCK_PRICE : (p.sale != null && p.sale !== p.price)
+  const prices = lk ? lockPrice() : (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice">${nis(basePrice(p))}</span>`;
   const tier = p.tier && !lk ? `<span class="ptier">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</span>` : "";
@@ -1878,7 +1903,7 @@ function card(p){
       </div>
     </div>`;
   }
-  const btn = lk ? LOCK_BTN : optReq(p)
+  const btn = lk ? lockBtn() : optReq(p)
     ? `<button class="addbtn" data-open="${p.id}">${qty ? `בסל: ${qty} · שינוי` : `בחירת ${esc(optName(p))}`}</button>`
     : qty === 0
     ? `<button class="addbtn" data-add="${p.id}">הוסף לסל</button>`
@@ -2100,7 +2125,7 @@ function renderProduct(){
   const badge = (isSale(p) ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
     (p.promo && p.stock ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
   const lk = locked();
-  const prices = lk ? `<span class="plock" data-login style="font-size:17px">🔒 המחיר מוצג ללקוחות בלבד – לחצו לכניסה</span>` : (p.sale != null && p.sale !== p.price)
+  const prices = lk && HIDEP ? "" : lk ? `<span class="plock" data-login style="font-size:17px">🔒 המחיר מוצג ללקוחות בלבד – לחצו לכניסה</span>` : (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice" style="font-size:22px">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice" style="font-size:22px">${nis(basePrice(p))}</span>`;
   const tier = p.tier && !lk ? `<div class="ptier" style="margin-top:6px">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</div>` : "";
@@ -2108,6 +2133,7 @@ function renderProduct(){
     ? `<button class="tierbtn" data-tierk="${esc(key)}" data-tierq="${p.tier.qty}">⚡ הוסף ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</button>` : "";
   let btn;
   if(!p.stock) btn = `<button class="oosbtn" disabled>אזל במלאי</button><button class="notifybtn" data-notify="${p.id}">🔔 עדכנו אותי כשהמוצר חוזר למלאי</button>`;
+  else if(lk && HIDEP) btn = "";
   else if(lk) btn = `<button class="addbtn lockbtn" data-login style="width:100%;padding:12px;font-size:16px">🔒 כניסה עם סיסמה לצפייה במחיר ולהזמנה</button>`;
   else if(req){
     const tot = pidQty(p.id);
@@ -2128,7 +2154,7 @@ function renderProduct(){
   <header><div class="hcol" style="gap:0">
     <div class="brandrow">
       <div><div class="bsd">בס"ד</div><div class="logo">חי <b>שיווק</b></div></div>
-      <span class="hdrend"><button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
+      <span class="hdrend">${eyeBtn()}<button class="a11yhdr" data-a11yopen aria-label="תפריט נגישות" title="נגישות"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 7c-2.8 0-5.5.5-7.6 1.4-.9.4-1.2 1.5-.7 2.3.4.7 1.3.9 2 .6 1-.4 2.1-.7 3.3-.9v3.1L6.4 20a1.6 1.6 0 0 0 3 1.1L12 15.5l2.6 5.6a1.6 1.6 0 0 0 3-1.1L15 12.5V9.4c1.2.2 2.3.5 3.3.9.7.3 1.6.1 2-.6.5-.8.2-1.9-.7-2.3C17.5 7.5 14.8 7 12 7z"/></svg></button><img class="hlogo" src="logo-v3-128.webp" alt="חי שיווק" width="64" height="64"></span>
     </div>
   </div></header>
   ${vatBanner()}
@@ -2235,7 +2261,7 @@ function salePct(p){
   if(p.sale == null || !(p.price > 0) || p.sale >= p.price) return 0;
   return Math.round((p.price - p.sale) / p.price * 100);
 }
-function saleLabel(p){ const x = salePct(p); return x >= 1 ? "\u200E-" + x + "%" : "מבצע"; }
+function saleLabel(p){ if(HIDEP) return "מבצע"; const x = salePct(p); return x >= 1 ? "\u200E-" + x + "%" : "מבצע"; }
 function ckey(pid, color){ return color ? pid + "::" + color : pid; }
 function kpid(k){ const i = k.indexOf("::"); return i < 0 ? k : k.slice(0, i); }
 function kcol(k){ const i = k.indexOf("::"); return i < 0 ? null : k.slice(i + 2); }
@@ -2411,7 +2437,7 @@ function caseOffersHTML(items){
       <button data-caseadd="${esc(x.k)}" data-caseq="${x.q}">+ הוסף ${x.q}</button></div>`).join("")}</div></div>`;
 }
 function openCart(){
-  if(locked()){ openLogin(); return; }
+  if(locked()){ if(!HIDEP) openLogin(); return; }
   const list = $("#dlist");
   const _items = cartItems();
   const ds = document.querySelector("#drawer .dsum"), cb = $("#clearcart");
@@ -3831,7 +3857,7 @@ function storyShow(){
   $("#sv-pos").textContent = `${sv.i + 1} מתוך ${sv.list.length}`;
   const badge = isSale(p) ? `<span class="sv-badge sale">${saleLabel(p)}</span>` : `<span class="sv-badge">חדש</span>`;
   $("#sv-card").innerHTML = (p.img ? `<img src="${p.img}" alt="${esc(p.name)}">` : `<span class="noimg">ללא תמונה</span>`) + badge;
-  const price = locked() ? "🔒 מחיר ללקוחות" : (p.sale != null && p.sale !== p.price)
+  const price = HIDEP ? "" : locked() ? "🔒 מחיר ללקוחות" : (p.sale != null && p.sale !== p.price)
     ? `${nis(p.sale)}<span class="sv-old">${nis(p.price)}</span>` : nis(basePrice(p));
   const cols = (Array.isArray(p.colors) ? p.colors : []).filter(c => c.s !== false);
   $("#sv-info").innerHTML = `
@@ -3879,6 +3905,7 @@ function svBuy(pop){
   const box = $("#sv-buy");
   if(!box) return;
   const sp = sv.list[sv.i];
+  if(HIDEP){ box.innerHTML = ""; return; }
   if(locked()){
     box.innerHTML = `<button class="sv-add" id="sv-login">🔒 כניסה למחיר</button>`;
     $("#sv-login").onclick = () => { closeStories(); openLogin(); };
@@ -4871,7 +4898,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "138";
+const APP_VER = "139";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -5097,7 +5124,7 @@ function loadStats(){
     hideSplash();
     await extraP;
   }
-  if(entryPw && locked()){
+  if(entryPw && realLocked()){
     try{ await custLogin(entryPw); setTimeout(() => toast("ברוכים הבאים! המחירים מוצגים ✓"), 400); }
     catch(e){ setTimeout(() => { openLogin(); const er = $("#lg_err"); if(er){ er.textContent = e === "bad" ? "הסיסמה בקישור לא בתוקף – הקלידו את הסיסמה העדכנית" : "לא הצלחנו להיכנס – נסו שוב"; er.style.display = "block"; } }, 300); }
   }
