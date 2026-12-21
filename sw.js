@@ -1,8 +1,9 @@
 /* חי שיווק – service worker
    data.json ו-version.json תמיד מהרשת (אף פעם לא מהמטמון),
-   index.html מהרשת עם גיבוי מהמטמון, תמונות מהמטמון כדי שייטענו מהר. */
+   index.html מהרשת עם גיבוי מהמטמון, תמונות מהמטמון כדי שייטענו מהר –
+   ובמקביל מתעדכנות מהרשת, כדי שתמונה שנשמרה פעם ריקה (למשל כשסינון אינטרנט חסם אותה) תתוקן לבד. */
 const SHELL = "chai-shell-v1";
-const MEDIA = "chai-media-v1";
+const MEDIA = "chai-media-v2";   /* v2: מוחק תמונות ישנות שנשמרו ריקות */
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -32,12 +33,12 @@ self.addEventListener("fetch", e => {
 
   /* תמונות ואייקונים – מהמטמון קודם */
   if(/\.(jpg|jpeg|png|webp|svg|ico)$/i.test(url.pathname)){
-    e.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).then(res => {
-        if(res && res.ok){ const c = res.clone(); caches.open(MEDIA).then(x => x.put(req, c)); }
-        return res;
-      }).catch(() => hit))
-    );
+    const net = fetch(req).then(res => {
+      if(res && res.ok && /^image\//.test(res.headers.get("content-type") || "")){ const c = res.clone(); caches.open(MEDIA).then(x => x.put(req, c)); }
+      return res;
+    });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(caches.match(req).then(hit => hit || net).catch(() => net));
     return;
   }
 

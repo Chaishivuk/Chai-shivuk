@@ -4932,7 +4932,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "140";
+const APP_VER = "141";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -4959,7 +4959,7 @@ async function ensureLatest(){
     try{
       if(window.caches){
         const ks = await caches.keys();
-        await Promise.all(ks.filter(k => k.startsWith("chai-shell")).map(k => caches.delete(k)));
+        await Promise.all(ks.filter(k => k.startsWith("chai-shell") || k === "chai-media-v1").map(k => caches.delete(k)));
       }
       if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
         const reg = await navigator.serviceWorker.getRegistration();
