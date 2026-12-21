@@ -808,6 +808,27 @@ function applyPriceMap(list, m){
     if(e.msrp != null) p.msrp = e.msrp; else delete p.msrp;
   });
 }
+/* הדרך הראשית ללקוח: prices.json באתר עצמו, מוצפן בסיסמה – נפתח בדפדפן.
+   לא תלוי בכתובת workers.dev, שחסומה אצל חלק מהלקוחות עם סינון אינטרנט */
+let memPw = "";
+function custPw(){ if(asGuest()) return memPw; try{ return localStorage.getItem("chai-pw") || ""; }catch(e){ return ""; } }
+function setCustPw(v){ if(asGuest()){ memPw = v || ""; return; } try{ v ? localStorage.setItem("chai-pw", v) : localStorage.removeItem("chai-pw"); }catch(e){} }
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decPrices(pw){
+  if(!(window.crypto && crypto.subtle)) throw "net";
+  let j;
+  try{
+    const r = await withTimeout(fetch("prices.json?t=" + Date.now(), {cache: "no-store"}), 12000);
+    if(!r.ok) throw 0;
+    j = await r.json();
+  }catch(e){ throw "net"; }
+  try{
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pw).trim()), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64d(j.salt), iterations: j.it, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(j.iv)}, key, b64d(j.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){ throw "bad"; }
+}
 function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]); }
 async function loadPrices(){
   PRICES_OK = false; PRICE_MODE = null;
@@ -819,6 +840,9 @@ async function loadPrices(){
   let j = null, mode = null;
   if(getStatsLink() && !asGuest()){
     try{ j = await withTimeout(statsAct({act: "getprices"}), 9000); mode = "admin"; }catch(e){ j = null; }
+  }
+  if(!j && custPw()){
+    try{ j = await decPrices(custPw()); mode = "cust"; }catch(e){ if(e === "bad") setCustPw(""); }
   }
   if(!j && custTok()){
     try{
@@ -836,6 +860,16 @@ async function loadPrices(){
   if(mode === "admin") ADMIN_PW = j.pw || "";
 }
 async function custLogin(pw){
+  pw = String(pw || "").trim();
+  let ok = false;
+  try{ await decPrices(pw); ok = true; }
+  catch(e){ if(e === "bad") throw "bad"; }       /* אין קובץ / בעיית רשת – מנסים דרך ה-Worker */
+  if(ok){
+    setCustPw(pw);
+    await loadPrices();
+    if(!PRICES_OK) throw "net";
+    return;
+  }
   let r;
   try{
     r = await withTimeout(fetch(PRICE_API, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({act: "login", pw: String(pw || "").trim()})}), 12000);
@@ -4898,7 +4932,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "139";
+const APP_VER = "140";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
@@ -5117,7 +5151,7 @@ function loadStats(){
   await loadDB();
   /* AWEI והמחירים נטענים במקביל. אם זה לוקח יותר מ-2.5 שניות (רשת איטית / סינון שחוסם את הגשר)
      מציגים את האתר מיד ומשלימים את המחירים כשהם מגיעים – בלי מסך לבן */
-  const extraP = Promise.all([loadAwei(), loadPrices()]).catch(() => {});
+  const extraP = loadAwei().then(() => loadPrices()).catch(() => {});
   const fast = await Promise.race([extraP.then(() => true), sleep(2500).then(() => false)]);
   if(!fast){
     try{ applyHash(); render(); }catch(e){}

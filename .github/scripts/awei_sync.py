@@ -4,7 +4,7 @@
 מושך את ה-API, מאחד דגמים בכמה צבעים למוצר אחד, ממיר תמונות AVIF ל-WebP,
 וכותב את awei.json. המחיר שלנו מהספק (dealer_price) לא נכתב לקובץ – המאגר ציבורי.
 """
-import hashlib, io, json, os, re, sys, time, urllib.request
+import base64, hashlib, io, json, os, re, sys, time, urllib.request
 from PIL import Image
 
 API = "https://awei-il.co.il/wp-json/arca-feed/v1/products"
@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "awei.json")
 IMG_DIR = "images/awei"
 DATA = os.path.join(ROOT, "data.json")
+ENC = os.path.join(ROOT, "prices.json")  # המחירים מוצפנים בסיסמת הלקוחות – נפתחים בדפדפן אחרי הקלדת הסיסמה
+ENC_SALT, ENC_ITER = b"chai-shivuk-prices-v1", 120000
 PRICE_API = "https://chai-stats.ys0533126330.workers.dev/p"  # המחירים נשמרים גם שם (לנעילת מחירים ללקוחות)
 PRICE_FIELDS = ("price", "sale", "tier", "msrp")
 NEW_DAYS = 7
@@ -100,6 +102,39 @@ def lock_on():
         return bool((json.load(open(DATA, encoding="utf-8")).get("settings") or {}).get("lock"))
     except Exception:  # noqa: BLE001
         return False
+
+
+def post_p(payload):
+    req = urllib.request.Request(PRICE_API, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"User-Agent": "chai-shivuk-sync/1.0", "Content-Type": "text/plain"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())
+
+
+def write_encrypted(token):
+    """מושך מה-Worker את כל המחירים והסיסמה ושומר prices.json מוצפן (AES-GCM, מפתח PBKDF2 מהסיסמה).
+    ההצפנה דטרמיניסטית – אם שום דבר לא השתנה, הקובץ זהה ואין עדכון מיותר."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    try:
+        ex = post_p({"act": "export", "key": token})
+    except Exception as e:  # noqa: BLE001
+        print("export failed:", e, file=sys.stderr)
+        return
+    pw = ex.get("pw") or ""
+    if not pw or len(ex.get("own") or {}) < 10:
+        print("export incomplete – keeping prices.json", file=sys.stderr)
+        return
+    plain = json.dumps({"own": ex["own"], "awei": ex.get("awei") or {}}, ensure_ascii=False,
+                       separators=(",", ":"), sort_keys=True).encode()
+    key = hashlib.pbkdf2_hmac("sha256", pw.encode(), ENC_SALT, ENC_ITER, 32)
+    iv = hashlib.sha256(pw.encode() + b"|" + plain).digest()[:12]
+    ct = AESGCM(key).encrypt(iv, plain, None)
+    b = lambda x: base64.b64encode(x).decode()
+    doc = json.dumps({"v": 1, "it": ENC_ITER, "salt": b(ENC_SALT), "iv": b(iv), "ct": b(ct)}, separators=(",", ":"))
+    old = open(ENC, encoding="utf-8").read() if os.path.exists(ENC) else None
+    if old != doc:
+        open(ENC, "w", encoding="utf-8").write(doc)
+        print("prices.json updated")
 
 
 def push_prices(products, token):
@@ -193,6 +228,9 @@ def main():
     push_prices(products, token)
     if lock_on():
         products = [strip(p) for p in products]
+        write_encrypted(token)
+    elif os.path.exists(ENC):
+        os.remove(ENC)
     out = {"source": "AWEI / ARCA Mobile", "count": len(products), "products": products}
     old = None
     if os.path.exists(OUT):
