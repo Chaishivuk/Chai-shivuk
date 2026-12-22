@@ -553,6 +553,54 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
 .ppdesc{margin-top:12px;font-size:15px;line-height:1.65;color:#333;white-space:pre-line;border-top:1px solid var(--line);padding-top:12px}
 .ppadd{margin-top:14px}
 .ppadd .addbtn{width:100%;padding:12px;font-size:16px}
+/* ===== מחשב: התאמות (הטלפון לא משתנה) ===== */
+.pimg, .pname{cursor:pointer}
+.hdrend{position:relative}
+.hlogo{cursor:pointer}
+@media (max-width:899px){ .hlogo-n{display:none !important} }
+.hlogo-n{position:absolute; top:-6px; left:-6px; min-width:21px; height:21px; padding:0 5px; border-radius:99px; background:#DC2626; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--ink); pointer-events:none}
+.railwrap{position:relative}
+.railarr{display:none}
+@media (hover:hover) and (pointer:fine){
+  .pcard{transition:transform .15s ease, box-shadow .15s ease}
+  .pcard:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(15,23,42,.12)}
+  .rail{padding-top:5px}
+  .addbtn:not(.inc):hover, .tierbtn:hover, .wabtn:hover, .cartbar button:hover{filter:brightness(.9)}
+  .addbtn.inc button:hover{background:rgba(0,0,0,.06); border-radius:7px}
+  .catbtn:hover .catring, .chip:hover{filter:brightness(.97)}
+  .backbtn:hover, .sharebtn:hover{background:#F1F4F9}
+  .railarr{display:flex; position:absolute; top:38%; z-index:4; width:42px; height:42px; border-radius:50%; background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:0 4px 14px rgba(15,23,42,.18); align-items:center; justify-content:center; font-size:26px; line-height:1; opacity:.92}
+  .railarr:hover{opacity:1; background:#F1F4F9}
+  .railarr.r{right:-14px} .railarr.l{left:-14px}
+}
+@media (min-width:900px){
+  /* דף מוצר: תמונה בצד אחד, פרטים בצד השני */
+  .pp{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start}
+  .ppmainwrap{grid-column:1; grid-row:1; min-height:440px; padding:24px}
+  .ppmainwrap img{height:420px; max-height:420px}
+  .ppthumbs{grid-column:1; grid-row:2; justify-content:center; padding-bottom:18px}
+  .ppbody{grid-column:2; grid-row:1 / span 2; align-self:stretch; border-top:0; border-inline-start:1px solid var(--line); padding:28px}
+  .ppbody h1{font-size:26px; line-height:1.3; margin:6px 0 8px}
+  .ppbody .prices .pprice{font-size:28px !important}
+  /* הסל: חלונית בצד במקום פס רחב מלמטה */
+  .drawer{top:0; bottom:0; right:0; left:auto; width:460px; max-width:92vw; height:100%; max-height:none; border-radius:0; transform:translateX(105%); box-shadow:-8px 0 30px rgba(15,23,42,.2)}
+  .drawer.show{transform:none}
+  /* הפס התחתון: הסכום והכפתור קרובים, באמצע */
+  .cartbar{justify-content:center; gap:36px}
+  /* כפתורי התקנת אפליקציה לנייד – לא רלוונטי במחשב */
+  .instbtn, .instbtn.show, .instsm{display:none !important}
+}
+/* מסך רחב: יותר מוצרים בשורה */
+@media (min-width:1400px){
+  .hrow, .hcol, .chips, .catstrip, main{max-width:1340px}
+  .grid{grid-template-columns:repeat(5,1fr)}
+  .rail>.pcard{flex:0 0 17.5%}
+}
+@media (min-width:1700px){
+  .hrow, .hcol, .chips, .catstrip, main{max-width:1600px}
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .rail>.pcard{flex:0 0 14.6%}
+}
 /* Category manager */
 .catrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .catrow input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -1900,11 +1948,49 @@ function render(){
   showInstallBtns();
 }
 
+/* מקש Esc סוגר את הסל, התפריט וחלון פתוח (בחנות בלבד – בניהול לא, כדי לא לאבד עריכה) */
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape" || isAdminRoute()) return;
+  const m = document.getElementById("modal");
+  if(m && m.classList.contains("show")){ m.classList.remove("show"); return; }
+  const d = document.getElementById("drawer");
+  if(d && d.classList.contains("show")){ closeCart(); return; }
+  if(menuOpen()) closeMenu();
+});
+/* הלוגו (עגלה ירוקה) למעלה – פותח את ההזמנה, עם מספר הפריטים עליו */
+document.addEventListener("click", e => {
+  if(!(e.target.closest && e.target.closest(".hlogo")) || isAdminRoute()) return;
+  if(Object.keys(cart).length) openCart(); else toast("הסל ריק עדיין – בחרו מוצרים ולחצו \"הוסף לסל\"");
+});
+function syncLogoCount(n){
+  document.querySelectorAll(".hlogo").forEach(im => {
+    let b = im.nextElementSibling;
+    if(!b || !b.classList.contains("hlogo-n")){ b = document.createElement("b"); b.className = "hlogo-n"; im.after(b); }
+    b.textContent = n > 99 ? "99+" : n;
+    b.style.display = n ? "" : "none";
+  });
+}
+/* חיצים לשורות הגלילה במחשב – לחיצה מזיזה כ-3 מוצרים; כשהעכבר על השורה או על החיצים, הגלילה האוטומטית עוצרת */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-rarr]"); if(!b) return;
+  const r = b.parentElement.querySelector(".rail"); if(!r) return;
+  const c = r.querySelector(".pcard"), w = c ? c.getBoundingClientRect().width + 10 : 240;
+  r.scrollBy({left: +b.dataset.rarr * w * 3, behavior: "smooth"});
+});
+document.addEventListener("mouseover", e => {
+  const w = e.target.closest && e.target.closest(".railarr"); if(!w) return;
+  const r = w.parentElement.querySelector(".rail"); if(r) r.dispatchEvent(new Event("mouseenter"));
+});
+document.addEventListener("mouseout", e => {
+  const w = e.target.closest && e.target.closest(".railarr"); if(!w) return;
+  const r = w.parentElement.querySelector(".rail");
+  if(r && !(e.relatedTarget && (r.contains(e.relatedTarget) || w.contains(e.relatedTarget)))) r.dispatchEvent(new Event("mouseleave"));
+});
 function section(title, tag, products, rail){
   const tg = tag ? `<span class="tag ${tag}">${tag==="sale"?"מבצע":"חדש"}</span>` : "";
   return `<div class="sect">
     <div class="secthead"><h2>${esc(title)}</h2>${tg}</div>
-    <div class="${rail ? "rail" : "grid"}"${rail ? ` data-rail="${esc(tag || title)}"` : ""}>${products.map(card).join("")}</div>
+    ${rail ? `<div class="railwrap"><button class="railarr r" data-rarr="1" aria-label="הקודם">›</button>` : ""}<div class="${rail ? "rail" : "grid"}"${rail ? ` data-rail="${esc(tag || title)}"` : ""}>${products.map(card).join("")}</div>${rail ? `<button class="railarr l" data-rarr="-1" aria-label="הבא">‹</button></div>` : ""}
   </div>`;
 }
 
@@ -2400,6 +2486,7 @@ function updateCartUI(){
   saveCart();
   const items = cartItems();
   const n = items.reduce((t, i) => t + i.qty, 0);
+  syncLogoCount(isAdminRoute() ? 0 : n);
   const bar = $("#cartbar");
   if(!bar) return;
   if(n === 0){ bar.classList.remove("show"); closeCart(); return; }
