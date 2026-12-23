@@ -190,6 +190,12 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .badge.promo{right:auto; left:8px; background:#7C3AED}
 .tag.promo{background:#7C3AED}
 .noteline{margin-top:6px; font-size:13.5px; font-weight:700; color:#14213D; background:#EEF2F7; border-radius:8px; padding:5px 9px; width:fit-content}
+.promobox{margin-top:10px; background:#F3EEFF; border:1.5px solid #DDD0FE; border-radius:12px; padding:10px 12px; color:#4C1D95}
+.promobox .ph{font-weight:800; font-size:15px}
+.promobox .pw{margin-top:6px; font-size:15px}
+.promobox .pw b{font-family:'Rubik','Segoe UI',system-ui,Arial,sans-serif; font-size:20px; color:#6D28D9}
+.promobox .pw s{color:var(--muted); font-size:13px; margin-inline-start:4px}
+.promobox .ps{margin-top:2px; font-size:13px; color:#6B5B95; font-weight:600}
 .promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:#6D28D9; background:#F3EEFF; border-radius:8px; padding:5px 9px; width:fit-content}
 .freeline{margin-top:4px; font-size:12px; font-weight:800; color:#6D28D9}
 .apill.awei{background:#EDE9FE; color:#5B21B6}
@@ -1097,6 +1103,23 @@ function syncAweiView(){
   DB.products = out.concat(list.filter(p => !p.isNew && p.stock), list.filter(p => !p.stock));
 }
 function interleave(a, b){ const o = []; for(let i = 0; i < Math.max(a.length, b.length); i++){ if(i < a.length) o.push(a[i]); if(i < b.length) o.push(b[i]); } return o; }
+/* מבצע כמותי "קנה X קבל Y חינם": המחיר המשוקלל ליחידה = מה שמשלמים על X, מחולק בכל היחידות שמקבלים (X+Y) */
+function promoUnit(p){
+  if(!p || !p.promo || !(p.promo.buy > 0)) return null;
+  const buy = p.promo.buy, free = p.promo.free || 1, unit = effPrice(p, buy);
+  if(!(unit > 0)) return null;
+  const w = Math.round(unit * buy / (buy + free) * 100) / 100;
+  return {buy, free, unit, w, total: Math.round(unit * buy * 100) / 100, pct: Math.round(free / (buy + free) * 100)};
+}
+function promoBoxHTML(p){
+  if(!p.promo || !p.stock) return "";
+  const free = p.promo.free || 1;
+  const head = `🎁 מבצע ${esc(p.promo.label)}: קונים ${p.promo.buy} יח' ומקבלים ${free > 1 ? free + " יח'" : "יחידה"} חינם`;
+  const u = locked() ? null : promoUnit(p);
+  return `<div class="promobox"><div class="ph">${head}</div>${u ? `
+    <div class="pw">מחיר משוקלל ליחידה: <b>${nis(u.w)}</b> <s>${nis(u.unit)}</s></div>
+    <div class="ps">משלמים ${nis(u.total)} על ${u.buy} יח' ומקבלים ${u.buy + u.free} יח' · חיסכון של ${u.pct}%</div>` : ""}</div>`;
+}
 function promoFree(p, qty){ return p && p.promo && p.promo.buy > 0 ? Math.floor(qty / p.promo.buy) * (p.promo.free || 1) : 0; }
 function skuOf(p, color){ const c = color && (p.colors || []).find(x => x.n === color); return (c && c.sku) || p.sku; }
 async function ghGetSha(path){
@@ -2321,7 +2344,7 @@ function renderProduct(){
         ${msrpLine(p, true)}
         ${vatNote(p)}
         ${tier}
-        ${p.promo && p.stock ? `<div class="promoline">🎁 מבצע ${esc(p.promo.label)}: על כל ${p.promo.buy} יח' מקבלים ${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} נוספת חינם</div>` : ""}
+        ${promoBoxHTML(p)}
         ${p.note ? `<div class="noteline">⏱ ${esc(p.note)}</div>` : ""}
         ${colorsBox}
         <div class="ppadd">${btn}</div>
@@ -3039,7 +3062,7 @@ function renderAdmin(){
       ${selMode ? `<div class="selmark">${selIds.has(p.id) ? "✓" : ""}</div>` : ""}
       ${p.img ? `<img src="${p.img}">` : `<div style="width:44px;height:44px;border:1px solid var(--line);border-radius:8px"></div>`}
       <div class="ainfo">
-        <div class="n">${esc(p.name)}${p.awei ? '<span class="apill awei">AWEI</span>' : ""}${p.hidden ? '<span class="apill hid">מוסתר</span>' : ""}${p.stock ? "" : '<span class="apill oos">אזל</span>'}${p.isNew ? '<span class="apill new">חדש</span>' : ""}${p.sale != null ? '<span class="apill sale">מבצע</span>' : ""}</div>
+        <div class="n">${esc(p.name)}${p.awei ? '<span class="apill awei">AWEI</span>' : ""}${p.hidden ? '<span class="apill hid">מוסתר</span>' : ""}${p.stock ? "" : '<span class="apill oos">אזל</span>'}${p.isNew ? '<span class="apill new">חדש</span>' : ""}${p.sale != null ? '<span class="apill sale">מבצע</span>' : ""}${p.promo && !p.awei ? '<span class="apill awei">' + esc(p.promo.label) + '</span>' : ""}</div>
         <div class="m"><span class="pr">${nis(p.sale != null ? p.sale : p.price)}</span> · מק"ט ${p.sku} · ${esc(catName(p.cat))}</div>
       </div>
       ${selMode ? "" : p.awei ? `<div class="aact"><button class="dl" data-awhide="${p.id}" title="${p.hidden ? "החזרה לחנות" : "הסתרה מהחנות"}" aria-label="${p.hidden ? "החזרה לחנות" : "הסתרה מהחנות"}">${p.hidden ? "👁" : "🙈"}</button></div>`
@@ -4553,6 +4576,14 @@ function openEditor(id){
       <div class="fld"><label>מכמות של</label><input id="f_tqty" type="number" inputmode="numeric" value="${p && p.tier ? p.tier.qty : ""}"></div>
       <div class="fld"><label>מחיר ליח' (₪)</label><input id="f_tprice" type="number" inputmode="decimal" value="${p && p.tier ? p.tier.price : ""}"></div>
     </div>
+    <div class="chk"><input type="checkbox" id="f_ispromo" ${p && p.promo ? "checked" : ""}><label for="f_ispromo">מבצע כמותי – קנה X קבל Y חינם</label></div>
+    <div id="promowrap" style="display:${p && p.promo ? "block" : "none"}">
+      <div class="two">
+        <div class="fld"><label>קונים (יח')</label><input id="f_pbuy" type="number" inputmode="numeric" min="1" value="${p && p.promo ? p.promo.buy : ""}" placeholder="למשל 10"></div>
+        <div class="fld"><label>מקבלים חינם (יח')</label><input id="f_pfree" type="number" inputmode="numeric" min="1" value="${p && p.promo ? (p.promo.free || 1) : ""}" placeholder="למשל 2"></div>
+      </div>
+      <div class="hint" id="f_pprev" style="margin:-4px 0 10px;color:#6D28D9;font-weight:700"></div>
+    </div>
     <div id="colorsblock">
       <div class="chk"><input type="checkbox" id="f_iscolors" ${p && Array.isArray(p.colors) && p.colors.length ? "checked" : ""}><label for="f_iscolors">לדגם זה יש צבעים נוספים</label></div>
       <div class="fld" id="colorswrap" style="display:${p && Array.isArray(p.colors) && p.colors.length ? "block" : "none"}">
@@ -4642,6 +4673,21 @@ function openEditor(id){
   };
   $("#f_issale").onchange = e => $("#salewrap").style.display = e.target.checked ? "block" : "none";
   $("#f_istier").onchange = e => $("#tierwrap").style.display = e.target.checked ? "grid" : "none";
+  /* תצוגה חיה של המבצע הכמותי והמחיר המשוקלל, לפי המחיר שבטופס */
+  const promoPrev = () => {
+    const b = parseInt($("#f_pbuy").value) || 0, f = parseInt($("#f_pfree").value) || 0, el = $("#f_pprev");
+    if(!(b > 0 && f > 0)){ el.textContent = "ממלאים כמה קונים וכמה מקבלים חינם"; return; }
+    const tmp = {price: parseFloat($("#f_price").value) || 0,
+      sale: $("#f_issale").checked ? (parseFloat($("#f_sale").value) || null) : null,
+      tier: $("#f_istier").checked ? {qty: parseInt($("#f_tqty").value) || 0, price: parseFloat($("#f_tprice").value) || 0} : null,
+      promo: {buy: b, free: f}};
+    if(tmp.tier && !(tmp.tier.qty && tmp.tier.price)) tmp.tier = null;
+    const u = promoUnit(tmp);
+    el.textContent = `יוצג ללקוח: מבצע ${b}+${f}` + (u ? ` · מחיר משוקלל ליח' ${nis(u.w)} במקום ${nis(u.unit)} (חיסכון ${u.pct}%)` : "");
+  };
+  $("#f_ispromo").onchange = e => { $("#promowrap").style.display = e.target.checked ? "block" : "none"; promoPrev(); };
+  ["f_pbuy", "f_pfree", "f_price", "f_sale", "f_issale", "f_tqty", "f_tprice", "f_istier"].forEach(id => { const el = $("#" + id); if(el) el.addEventListener("input", promoPrev); if(el) el.addEventListener("change", promoPrev); });
+  if($("#f_ispromo").checked) promoPrev();
   $("#f_img").onchange = async e => {
     const f = e.target.files[0]; if(!f) return;
     imgData = await shrinkImage(f);
@@ -4672,6 +4718,11 @@ function openEditor(id){
       } : null
     };
     if(obj.tier && (!obj.tier.qty || !obj.tier.price)) obj.tier = null;
+    if($("#f_ispromo").checked){
+      const b = parseInt($("#f_pbuy").value) || 0, f = parseInt($("#f_pfree").value) || 0;
+      if(!(b > 0 && f > 0)){ toast("במבצע הכמותי חסר כמה קונים / כמה חינם"); return; }
+      obj.promo = {buy: b, free: f, label: b + "+" + f};
+    }
     const msrp = parseFloat($("#f_msrp").value);
     if(msrp > 0){
       obj.msrp = msrp;
@@ -5072,7 +5123,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "144";
+const APP_VER = "145";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
