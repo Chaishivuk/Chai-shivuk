@@ -244,6 +244,21 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .qty button{width:30px; height:30px; font-size:17px; font-weight:700; color:var(--ink)}
 .qty b{min-width:22px; text-align:center; font-size:14px}
 .dsum{padding:13px 16px; border-top:1px solid var(--line)}
+.dfoot{padding:0 16px 13px}
+.dtotal{display:none}
+/* במחשב – כמו קודם. בטלפון – הכל נגלל יחד, וסה"כ וכפתור השליחה קבועים למטה */
+.dscroll{display:contents}
+@media (min-width:900px){ .dsum{padding-bottom:2px} }
+@media (max-width:899px){
+  .dscroll{display:block; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  .drawer .dlist{overflow:visible}
+  .dscroll .dsum .row{display:none}
+  .dfoot{flex:0 0 auto; padding:10px 16px; border-top:1px solid var(--line); box-shadow:0 -6px 16px rgba(15,23,42,.08)}
+  .dtotal{display:flex; justify-content:space-between; font-weight:700; font-size:17px; margin-bottom:8px}
+  .dfoot{padding-bottom:4px}
+  .dfoot .mailmore{margin-top:0}
+  .dfoot .mailmore summary{padding:5px}
+}
 .tierbtn{display:block; width:100%; margin-top:10px; background:#EAF7EF; color:var(--green-dark); border:2px solid var(--green); font-weight:800; font-size:15.5px; border-radius:12px; padding:11px 12px}
 .ordrow{border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:10px}
 .ordrow .oh{display:flex; justify-content:space-between; align-items:center; gap:8px}
@@ -2146,6 +2161,7 @@ function render(){
   </aside>
   <div class="drawer" id="drawer">
     <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">${ico("list")} הזמנות קודמות</button><button id="clearcart" class="clrbtn">${ico("trash")} ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
+    <div class="dscroll">
     <div class="dlist" id="dlist"></div>
     <div class="dsum">
       <div id="dsumbox"></div>
@@ -2154,6 +2170,10 @@ function render(){
         <input id="cu_phone" type="tel" inputmode="tel" placeholder="טלפון *" autocomplete="tel" dir="ltr" maxlength="20">
         <div class="cunote">${ico("save")} השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
       </div>
+    </div>
+    </div>
+    <div class="dfoot">
+      <div class="dtotal" id="dtotal"></div>
       <button class="wabtn" id="sendwa">
         <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.83 14.12c-.25.7-1.44 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.52.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z"/></svg>
         שליחת ההזמנה בוואטסאפ
@@ -2613,6 +2633,7 @@ function renderProduct(){
   <div class="overlay" id="overlay"></div>
   <div class="drawer" id="drawer">
     <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">${ico("list")} הזמנות קודמות</button><button id="clearcart" class="clrbtn">${ico("trash")} ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
+    <div class="dscroll">
     <div class="dlist" id="dlist"></div>
     <div class="dsum">
       <div id="dsumbox"></div>
@@ -2621,6 +2642,10 @@ function renderProduct(){
         <input id="cu_phone" type="tel" inputmode="tel" placeholder="טלפון *" autocomplete="tel" dir="ltr" maxlength="20">
         <div class="cunote">${ico("save")} השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
       </div>
+    </div>
+    </div>
+    <div class="dfoot">
+      <div class="dtotal" id="dtotal"></div>
       <button class="wabtn" id="sendwa">שליחת ההזמנה בוואטסאפ</button>
       <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">${ico("mail")} שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
     </div>
@@ -2755,6 +2780,7 @@ function sumBoxHTML(){
   return h;
 }
 function bindSumBox(){
+  const tt = $("#dtotal"); if(tt) tt.innerHTML = `<span>סה"כ לתשלום</span><b>${nis(cartCalc().total)}</b>`;
   document.querySelectorAll("input[name=giftpick]").forEach(r => r.onchange = () => {
     const st = giftState(cartCalc().total); if(!st) return;
     let a = st.picks.map(x => x.pid).filter(pid => pid !== r.value);
@@ -2871,6 +2897,9 @@ function openCart(){
   const _items = cartItems();
   const ds = document.querySelector("#drawer .dsum"), cb = $("#clearcart");
   if(ds) ds.style.display = _items.length ? "" : "none";
+  const df = document.querySelector("#drawer .dfoot"), sc = document.querySelector("#drawer .dscroll");
+  if(df) df.style.display = _items.length ? "" : "none";
+  if(sc && !$("#drawer").classList.contains("show")) sc.scrollTop = 0;
   if(cb) cb.style.display = _items.length ? "" : "none";
   list.innerHTML = _items.map(({p, qty, color, key}) => `
     <div class="drow">
