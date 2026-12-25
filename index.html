@@ -638,6 +638,11 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
 .secthead{justify-content:space-between; align-items:baseline}
 .mmore{font-size:13.5px; font-weight:700; color:var(--green-dark); padding:4px 0; white-space:nowrap}
 .allbtn{display:block; width:100%; margin:20px 0 4px; padding:13px; border:1.5px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); font-weight:700; font-size:15px}
+/* בדף הבית – שורה או שתיים מכל קטגוריה */
+.grid.peek>.pcard:nth-child(n+5){display:none}
+@media(min-width:640px) and (max-width:899px){ .grid.peek>.pcard:nth-child(n+4){display:none} }
+@media(min-width:1400px){ .grid.peek>.pcard:nth-child(5){display:flex} }
+@media(min-width:1700px){ .grid.peek>.pcard:nth-child(6){display:flex} }
 /* סינון ומיון */
 .listtools{display:flex; gap:8px; margin-top:12px}
 .ltbtn{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:7px; background:#fff; border:1px solid #D5DAE3; border-radius:8px; padding:10px; font-weight:700; color:var(--ink)}
@@ -1752,6 +1757,7 @@ function applyHash(){
   if(!key && view.page === "product") view.page = "list";
 }
 let catScroll = null;   /* מיקום שורת הקטגוריות */
+let homeReturn = null;  /* מיקום הגלילה בדף הבית, כשנכנסו לרשימה דרך קישור "לכל ..." */
 const railScroll = {};  /* מיקום שורות הגלילה (מבצעים וכו') – נשמר בין רינדורים */
 function centerActiveCat(){
   const st = document.querySelector(".catstrip");
@@ -2060,7 +2066,13 @@ function render(){
       (mine.length >= 2 ? section("המוצרים שהזמנת בעבר", "", mine, true) : "") +
       (sale.length ? section("מבצעים", "sale", sale, true, ["sale", "לכל המבצעים"]) : "") +
       (top.length >= 4 ? section("הכי נמכרים החודש", "", top, true, ["top", "לכל הרשימה"]) : "") +
-      (nw.length ? section("מוצרים חדשים", "new", nw.slice(0, 12), true, ["new", "לכל החדשים"]) : "");
+      (nw.length ? section("מוצרים חדשים", "new", nw.slice(0, 12), true, ["new", "לכל החדשים"]) : "") +
+      /* מכל קטגוריה מציגים מעט מוצרים, עם קישור לכל הקטגוריה */
+      DB.categories.map(c => {
+        const all = DB.products.filter(p => p.cat === c.id);
+        const few = all.filter(p => p.stock).slice(0, 6);
+        return few.length ? section(c.name, "", few, false, [c.id, `לכל ה-${all.length}`]) : "";
+      }).join("");
     body = body && DB.products.length ? body + `<button class="allbtn" data-cat="all">לכל ${DB.products.length} המוצרים</button>`
                                       : `<div class="empty">הקטלוג יעודכן בקרוב</div>`;
   } else if(view.cat === "sale" || view.cat === "top"){
@@ -2191,7 +2203,7 @@ function section(title, tag, products, rail, more){
   const tg = more ? `<button class="mmore" data-cat="${more[0]}">${more[1]} ‹</button>` : "";
   return `<div class="sect">
     <div class="secthead"><h2>${esc(title)}</h2>${tg}</div>
-    ${rail ? `<div class="railwrap"><button class="railarr r" data-rarr="1" aria-label="הקודם">›</button>` : ""}<div class="${rail ? "rail" : "grid"}"${rail ? ` data-rail="${esc(tag || title)}"` : ""}>${products.map(card).join("")}</div>${rail ? `<button class="railarr l" data-rarr="-1" aria-label="הבא">‹</button></div>` : ""}
+    ${rail ? `<div class="railwrap"><button class="railarr r" data-rarr="1" aria-label="הקודם">›</button>` : ""}<div class="${rail ? "rail" : more ? "grid peek" : "grid"}"${rail ? ` data-rail="${esc(tag || title)}"` : ""}>${products.map(card).join("")}</div>${rail ? `<button class="railarr l" data-rarr="-1" aria-label="הבא">‹</button></div>` : ""}
   </div>`;
 }
 
@@ -2389,8 +2401,11 @@ function bindCustomer(){
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
     const st = document.querySelector(".catstrip");
     if(st) catScroll = st.scrollLeft;      /* מקפיאים את מיקום השורה */
+    const link = !b.closest(".catstrip");  /* קישור "לכל ..." מדף הבית – "חזור" יחזיר לאותו מקום */
+    homeReturn = link ? window.scrollY : null;
     view.cat = b.dataset.cat; view.q = ""; view.sub = null; view.brand = null;
     render(); window.scrollTo(0, 0);
+    if(link) centerActiveCatSoon();
   });
   document.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => openSheet(b.dataset.fs));
   const s = $("#search");
@@ -2422,7 +2437,7 @@ function bindCustomer(){
   if($("#myorders")) $("#myorders").onclick = () => { closeMenu(); openOrders(); };
   $("#closemenu").onclick = closeMenu;
   document.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
-    view.cat = b.dataset.menu; view.sub = null; view.q = ""; view.brand = null;
+    view.cat = b.dataset.menu; view.sub = null; view.q = ""; view.brand = null; homeReturn = null;
     closeMenu(); render(); window.scrollTo(0, 0); centerActiveCatSoon();  /* רק אם היא מחוץ לתצוגה */
   });
 }
@@ -5310,7 +5325,11 @@ window.addEventListener("popstate", () => {
   const md = $("#modal");
   if(md && md.classList.contains("show")){ quick = null; md.classList.remove("show"); history.pushState({}, ""); return; }
   if(view.page === "product"){ backToList(); history.pushState({}, ""); return; }
-  if(view.cat === "sale" || view.cat === "top"){ view.cat = "home"; view.brand = null; render(); window.scrollTo(0, 0); history.pushState({}, ""); return; }
+  if(homeReturn !== null && view.cat !== "home"){
+    const y = homeReturn; homeReturn = null;
+    view.cat = "home"; view.sub = null; view.brand = null; view.q = "";
+    render(); window.scrollTo(0, y); history.pushState({}, ""); return;
+  }
   if(justReturned && (window.scrollY || 0) > 40){ toTop(); history.pushState({}, ""); return; }
   if(adminMode || location.hash === "#admin"){
     if(!adminBackArmed){
@@ -5342,7 +5361,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "150";
+const APP_VER = "151";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
