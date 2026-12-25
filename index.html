@@ -607,6 +607,12 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
   .grid{grid-template-columns:repeat(6,1fr)}
   .rail>.pcard{flex:0 0 14.6%}
 }
+.crumbs{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:12px 0 -4px; font-size:14px}
+.crumbs button{background:#fff; border:1.5px solid var(--line); border-radius:99px; padding:5px 12px; font-weight:700; color:var(--ink)}
+.crumbs .sep{color:var(--muted); font-size:18px}
+.brandchips{padding:10px 0 0 !important; margin:0 !important; max-width:none !important; align-items:center}
+.brandchips .chip{flex:0 0 auto}
+.brandchips .blbl{font-size:13px; color:var(--muted); font-weight:700; flex:0 0 auto}
 /* Category manager */
 .catrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .catrow input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -1644,13 +1650,33 @@ function centerActiveCatSoon(){
 }
 let listScroll = 0;       /* המיקום ברשימה לפני שנכנסנו למוצר */
 let justReturned = false; /* חזרנו הרגע לרשימה – לחיצה נוספת תקפיץ למעלה */
+let prodStack = [];   /* מוצרים שעברנו דרכם (מ"מוצרים דומים") – "חזרה" מחזירה אחד אחד */
+let viaList = false;  /* נכנסנו למוצר מתוך רשימה באתר (ולא מקישור ישיר) */
 function openProduct(id){
-  if(view.page !== "product") listScroll = window.scrollY || 0;
+  if(view.page !== "product"){ listScroll = window.scrollY || 0; prodStack = []; viaList = true; }
+  else if(view.pid && view.pid !== id) prodStack.push(view.pid);
+  delete railScroll[SIM_T]; delete railScroll[ADDON_T];
   view.page = "product"; view.pid = id; view.color = null;
   history.pushState({}, "", BASE_PATH + "product-" + encodeURIComponent(id));
   render(); window.scrollTo(0, 0);
 }
+/* מעבר לקטגוריה מתוך שביל הניווט שבראש דף המוצר */
+function goCat(cat, sub){
+  view.page = "list"; view.cat = cat; view.sub = sub || null; view.q = ""; view.brand = null; prodStack = [];
+  history.pushState({}, "", BASE_PATH);
+  render(); window.scrollTo(0, 0); centerActiveCatSoon();
+}
+function catLabel(c){ return c === "home" ? "דף הבית" : c === "all" ? "כל המוצרים" : c === "new" ? "מוצרים חדשים" : c === "awei" ? "AWEI" : catName(c); }
 function backToList(){
+  if(view.page === "product" && prodStack.length){
+    view.pid = prodStack.pop(); view.color = null;
+    history.pushState({}, "", BASE_PATH + "product-" + encodeURIComponent(view.pid));
+    render(); window.scrollTo(0, 0); return;
+  }
+  if(!viaList){   /* הגיעו מקישור ישיר – "חזרה" מובילה לקטגוריה של המוצר */
+    const p = DB.products.find(x => x.id === view.pid);
+    if(p){ view.cat = p.cat; view.sub = p.sub || null; view.q = ""; listScroll = 0; }
+  }
   view.page = "list";
   history.pushState({}, "", BASE_PATH);
   render();
@@ -1913,14 +1939,15 @@ function render(){
       }).join("");
     if(!body) body = `<div class="empty">הקטלוג יעודכן בקרוב</div>`;
   } else if(view.cat === "new"){
-    const nw = groupList("new");
-    body = sortBar() + (nw.length ? section(`מוצרים חדשים (${nw.length})`, "new", sortList(nw)) : `<div class="empty">אין כרגע מוצרים חדשים</div>`);
+    const nw = groupList("new"), bf = brandFilter(nw);
+    body = bf.bar + sortBar() + (nw.length ? section(`מוצרים חדשים (${bf.list.length})`, "new", sortList(bf.list)) : `<div class="empty">אין כרגע מוצרים חדשים</div>`);
   } else if(view.cat === "awei"){
     const aw = DB.products.filter(p => p.awei);
     body = `<div class="awhead"><b>חדש בחי שיווק: הקולקציה של AWEI</b><span>🎁 על כל 10 יח' מקבלים 1 חינם · ובחלק מהמוצרים 5+1</span></div>` +
       sortBar() + section(`מוצרי AWEI (${aw.length})`, "", sortList(aw));
   } else if(view.cat === "all"){
-    body = sortBar() + section("כל המוצרים", "", sortList(DB.products));
+    const bf = brandFilter(DB.products);
+    body = bf.bar + sortBar() + section("כל המוצרים", "", sortList(bf.list));
   } else {
     let ps = DB.products.filter(p => p.cat === view.cat);
     const subs = catSubs(view.cat);
@@ -1932,7 +1959,8 @@ function render(){
       </div>`;
       if(view.sub) ps = ps.filter(p => p.sub === view.sub);
     }
-    body = subchips + sortBar() + (ps.length ? section(catName(view.cat), "", sortList(ps))
+    const bf = brandFilter(ps); ps = bf.list;
+    body = subchips + bf.bar + sortBar() + (ps.length ? section(catName(view.cat), "", sortList(ps))
                      : `<div class="empty">אין מוצרים תואמים</div>`);
   }
 
@@ -2233,8 +2261,11 @@ function bindCustomer(){
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
     const st = document.querySelector(".catstrip");
     if(st) catScroll = st.scrollLeft;      /* מקפיאים את מיקום השורה */
-    view.cat = b.dataset.cat; view.q = ""; view.sub = null;
+    view.cat = b.dataset.cat; view.q = ""; view.sub = null; view.brand = null;
     render(); window.scrollTo(0, 0);
+  });
+  document.querySelectorAll("[data-brand]").forEach(b => b.onclick = () => {
+    view.brand = b.dataset.brand || null; view.brandCat = view.cat; render();
   });
   document.querySelectorAll("[data-subchip]").forEach(b => b.onclick = () => {
     view.sub = b.dataset.subchip || null; render();
@@ -2271,9 +2302,61 @@ function bindCustomer(){
   if($("#myorders")) $("#myorders").onclick = () => { closeMenu(); openOrders(); };
   $("#closemenu").onclick = closeMenu;
   document.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
-    view.cat = b.dataset.menu; view.sub = null; view.q = "";
+    view.cat = b.dataset.menu; view.sub = null; view.q = ""; view.brand = null;
     closeMenu(); render(); window.scrollTo(0, 0); centerActiveCatSoon();  /* רק אם היא מחוץ לתצוגה */
   });
+}
+/* ===== שביל ניווט, מוצרים דומים, סינון לפי מותג ===== */
+function crumbsHTML(p){
+  const sub = p.sub ? catSubs(p.cat).find(x => x.id === p.sub) : null;
+  const sep = `<span class="sep">‹</span>`;
+  return `<nav class="crumbs" aria-label="איפה אני"><button data-crumb="home">🏠 ראשי</button>${sep}<button data-crumb="cat">${esc(catName(p.cat))}</button>${sub ? `${sep}<button data-crumb="sub">${esc(sub.name)}</button>` : ""}</nav>`;
+}
+const SIM_T = "מוצרים דומים", ADDON_T = "כדאי להוסיף להזמנה";
+/* תת-קטגוריה של המוצר → מה נהוג להוסיף איתו */
+const ADDONS = {"pb-bank": ["c-charge", "c-multi"], "c-heads": ["c-charge"], "c-charge": ["c-heads"], "c-multi": ["c-heads"], "c-charger": ["c-charge"],
+  "ph-kosher": ["pb-dev", "s-wired", "c-charger"], "pl-mp3": ["s-wired", "sh-net"], "pl-rec": ["sh-net", "pb-cell"], "cam-dig": ["sh-net", "pb-batt"], "cam-kids": ["sh-net"], "cam-mini": ["sh-net"],
+  "sp-port": ["c-aux"], "sp-karaoke": ["pb-cell"], "lp-flash": ["pb-cell", "pb-batt"], "pl-game": ["pb-cell"]};
+function similarList(p){
+  const ok = x => x.id !== p.id && x.stock && !x.hidden && x.cat === p.cat;
+  const br = brandOf(p), pr = locked() ? 0 : +basePrice(p) || 0;
+  const score = x => (br && brandOf(x) === br ? 0 : 1) * 1e6 + (pr ? Math.abs((+basePrice(x) || 0) - pr) : 0);
+  let list = DB.products.filter(x => ok(x) && (!p.sub || x.sub === p.sub)).sort((a, b) => score(a) - score(b));
+  if(list.length < 4 && p.sub) list = list.concat(DB.products.filter(x => ok(x) && x.sub !== p.sub).sort((a, b) => score(a) - score(b)));
+  return list.slice(0, 10);
+}
+function addOnList(p){
+  const groups = (ADDONS[p.sub] || []).map(sub => DB.products.filter(x => x.id !== p.id && x.sub === sub && x.stock && !x.hidden));
+  const out = [];
+  for(let i = 0; out.length < 10 && groups.some(g => g[i]); i++) groups.forEach(g => { if(g[i] && out.length < 10) out.push(g[i]); });
+  return out;
+}
+function moreHTML(p){
+  cardSeq = 100;   /* התמונות כאן נטענות רק כשמגיעים אליהן */
+  const sim = similarList(p), add = addOnList(p);
+  return (sim.length ? section(SIM_T, "", sim, true) : "") + (add.length >= 2 ? section(ADDON_T, "", add, true) : "");
+}
+const BRANDS = [["JBL", /jbl/i], ["אנקר", /anker|soundcore|אנקר/i], ["Samvix", /samvix|סמוויקס/i], ["Nokia", /nokia|נוקיה/i], ["Samsung", /samsung|סמסונג/i],
+  ["Apple", /\bapple\b/i], ["Philips", /philips|פיליפס/i], ["Xiaomi", /xiaomi|שיאומי/i], ["Baseus", /baseus/i], ["QLYX", /qlyx/i], ["Calamara", /calamara/i],
+  ["MultiLED", /multiled/i], ["Fineblue", /fineblue/i], ["Escolls", /escolls/i], ["Penson", /penson/i], ["Motorola", /motorola/i], ["ZTE", /\bzte\b/i], ["MOKi", /\bmoki\b/i],
+  ["HYUNDAI", /hyundai/i], ["HDT", /\bhdt\b/i], ["Solma", /solma/i], ["Glasba", /glasba/i], ["WST", /\bwst\b/i], ["OLAX", /olax/i], ["Ashito", /ashito/i]];
+function brandOf(p){
+  if(p.awei) return "AWEI";
+  const n = String(p.name || "");
+  if(/\bawei\b/i.test(n)) return "AWEI";
+  /* "בסגנון / תואם / דמוי" – זה לא המותג עצמו */
+  const hit = /בסגנון|תואם|דמוי|סטייל/.test(n) ? null : BRANDS.find(b => b[1].test(n));
+  return hit ? hit[0] : "";
+}
+/* כפתורי מותג מעל רשימה – מוצגים רק מותגים עם 2 מוצרים ומעלה */
+function brandFilter(ps){
+  const c = {};
+  ps.forEach(p => { const b = brandOf(p); if(b) c[b] = (c[b] || 0) + 1; });
+  const names = Object.keys(c).filter(b => c[b] >= 2).sort((a, b) => c[b] - c[a]);
+  if(view.brandCat !== view.cat || !names.includes(view.brand)){ view.brand = null; view.brandCat = view.cat; }
+  if(!names.length || (names.length === 1 && c[names[0]] === ps.length)) return {bar: "", list: ps};
+  const bar = `<div class="chips brandchips"><span class="blbl">מותג:</span><button class="chip ${!view.brand ? "on" : ""}" data-brand="">הכל</button>${names.map(b => `<button class="chip ${view.brand === b ? "on" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
+  return {bar, list: view.brand ? ps.filter(p => brandOf(p) === view.brand) : ps};
 }
 function renderProduct(){
   const p = DB.products.find(x => x.id === view.pid);
@@ -2330,8 +2413,9 @@ function renderProduct(){
   </div></header>
   ${vatBanner()}
   <main>
+    ${crumbsHTML(p)}
     <div class="pptop">
-      <button class="backbtn" id="ppback">→ חזרה לקטלוג</button>
+      <button class="backbtn" id="ppback">→ חזרה ${prodStack.length ? "למוצר הקודם" : "ל" + esc(viaList ? (view.q.trim() ? "תוצאות החיפוש" : catLabel(view.cat)) : catName(p.cat))}</button>
       <span style="display:flex;gap:6px"><button class="sharebtn" id="ppretail">📸 לסטטוס שלכם</button><button class="sharebtn" id="ppshare">🔗 שיתוף</button></span>
     </div>
     <div class="pp">
@@ -2352,6 +2436,7 @@ function renderProduct(){
         ${p.desc ? `<div class="ppdesc">${esc(p.desc)}</div>` : ""}
       </div>
     </div>
+    ${moreHTML(p)}
   </main>
   <footer>
     <button class="instbtn" id="instbtn2"><span class="ic">📲</span> התקנת האפליקציה בנייד</button>
@@ -2382,6 +2467,19 @@ function renderProduct(){
     </div>
   </div>`;
   $("#ppback").onclick = backToList;
+  document.querySelectorAll("[data-crumb]").forEach(b => b.onclick = () => {
+    const k = b.dataset.crumb;
+    goCat(k === "home" ? "home" : p.cat, k === "sub" ? p.sub : null);
+  });
+  /* כרטיסי "מוצרים דומים" */
+  document.querySelectorAll("main [data-open]").forEach(el => el.onclick = () => openProduct(el.dataset.open));
+  document.querySelectorAll("main [data-add]").forEach(b => b.onclick = () => { bumpProduct(b.dataset.add, 1); render(); });
+  document.querySelectorAll("main [data-sub]").forEach(b => b.onclick = () => { bumpProduct(b.dataset.sub, -1); render(); });
+  document.querySelectorAll("main [data-rail]").forEach(r => {
+    const k = r.dataset.rail;
+    if(railScroll[k] != null) r.scrollLeft = railScroll[k];
+    r.addEventListener("scroll", () => { railScroll[k] = r.scrollLeft; }, {passive: true});
+  });
   $("#ppshare").onclick = () => shareProduct(p);
   $("#ppretail").onclick = () => openRetailShare(p);
   document.querySelector(".logo").onclick = () => {
