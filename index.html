@@ -643,6 +643,7 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
 @media(min-width:640px) and (max-width:899px){ .grid.peek>.pcard:nth-child(n+4){display:none} }
 @media(min-width:1400px){ .grid.peek>.pcard:nth-child(5){display:flex} }
 @media(min-width:1700px){ .grid.peek>.pcard:nth-child(6){display:flex} }
+.pdetail{font-size:12px; color:var(--muted); line-height:1.35; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
 /* סינון ומיון */
 .listtools{display:flex; gap:8px; margin-top:12px}
 .ltbtn{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:7px; background:#fff; border:1px solid #D5DAE3; border-radius:8px; padding:10px; font-weight:700; color:var(--ink)}
@@ -2208,7 +2209,25 @@ function section(title, tag, products, rail, more){
 }
 
 let cardSeq = 0;                       /* מונה כרטיסים – 4 הראשונים נטענים מיד */
+/* שם קצר לכרטיס של מוצר AWEI: "סוג + הספק + AWEI דגם", ושאר הפרטים בשורה קטנה.
+   השם המלא נשאר בדף המוצר, בחיפוש, בסל ובהזמנה. */
+function awShort(name){
+  let parts = String(name || "").replace(/\u200f/g, "").replace(/\s+/g, " ").trim().split(/ – /);
+  const glued = parts[0].match(/^(AWEI \S+) ([\u0590-\u05FF].*)$/);
+  if(glued) parts.splice(0, 1, glued[1], glued[2]);
+  if(parts.length < 2 || !parts[0].startsWith("AWEI ")) return null;
+  const head = parts[0].slice(5).split(" "), isSpec = w => /^[\d,.]+(W|mAh)$/.test(w);
+  const model = head.filter(w => !isSpec(w)).join(" "), spec = head.filter(isSpec).join(" ");
+  let type = parts[1].replace(/!/g, ""), extra = "";
+  const cut = type.match(/ (?=ו?עם )|, | \+ | (?=USB-[AC] \+)/);
+  if(cut){ extra = type.slice(cut.index + cut[0].length); type = type.slice(0, cut.index); }
+  const more = [extra, ...parts.slice(2)].map(x => x.replace(/^(ועם |עם |ו-|ו(?=טעינה|זיכרון|תאורת|דרייבר|משקל|עמידות|תמיכה|קירור|כיוון|כבל))/, "").trim()).filter(Boolean);
+  const color = more.findIndex(x => /^(שחור|לבן|אפור|זהב|כחול|אדום|ורוד)$/.test(x));
+  if(color > 0) more.unshift(...more.splice(color, 1));
+  return {title: [type, spec, "AWEI", model].filter(Boolean).join(" "), detail: more.join(" · ").replace(/ו-(?=[A-Za-z0-9])/g, "ו-\u2060")};
+}
 function card(p){
+  const sn = p.awei ? awShort(p.name) : null;
   const qty = pidQty(p.id);
   const first = cardSeq++ < 4;
   const img = p.img
@@ -2246,7 +2265,7 @@ function card(p){
     ${badge}
     <div class="pimg" data-open="${p.id}">${img}</div>
     <div class="pbody">
-      <div class="pname" data-open="${p.id}">${esc(p.name)}</div>
+      ${sn ? `<div class="pname" data-open="${p.id}">${esc(sn.title)}</div>${sn.detail ? `<div class="pdetail">${esc(sn.detail)}</div>` : ""}` : `<div class="pname" data-open="${p.id}">${esc(p.name)}</div>`}
       <div class="psku">מק"ט ${p.sku}</div>
       <div class="buyrow">
         <div class="pricecol">
