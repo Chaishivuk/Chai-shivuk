@@ -484,8 +484,6 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
 .disclaim{margin-top:10px; font-size:12px; color:#B9C4DC}   /* בתוך הפוטר הכהה */
 .totopbtn{display:block; width:100%; margin:6px 0 18px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:13px; font-size:15px; font-weight:700; color:var(--ink)}
 .totopbtn:active{background:#F3F6FB}
-.pptop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 4px}
-.pptop .backbtn{margin:0}
 .sharebtn{background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:7px 13px; font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap}
 .sharebtn:active{background:#F3F6FB}
 .vatnote{font-size:11px; color:var(--muted); margin:1px 0 3px; font-weight:600}
@@ -575,6 +573,9 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
   .addbtn.inc button:hover{background:rgba(0,0,0,.06); border-radius:7px}
   .catbtn:hover .catring, .chip:hover{filter:brightness(.97)}
   .backbtn:hover, .sharebtn:hover{background:#F1F4F9}
+  .pphead .backbtn:hover{background:var(--ink); filter:brightness(1.25)}
+  .pphead .sharebtn:hover{background:#E8EDF6}
+  .crumbs button:hover{color:var(--ink); text-decoration:underline}
   .railarr{display:flex; position:absolute; top:38%; z-index:4; width:42px; height:42px; border-radius:50%; background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:0 4px 14px rgba(15,23,42,.18); align-items:center; justify-content:center; font-size:26px; line-height:1; opacity:.92}
   .railarr:hover{opacity:1; background:#F1F4F9}
   .railarr.r{right:-14px} .railarr.l{left:-14px}
@@ -607,9 +608,20 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
   .grid{grid-template-columns:repeat(6,1fr)}
   .rail>.pcard{flex:0 0 14.6%}
 }
-.crumbs{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:12px 0 -4px; font-size:14px}
-.crumbs button{background:#fff; border:1.5px solid var(--line); border-radius:99px; padding:5px 12px; font-weight:700; color:var(--ink)}
-.crumbs .sep{color:var(--muted); font-size:18px}
+/* ראש דף המוצר: שורת מיקום + שורת פעולות, בכרטיס אחד */
+.pphead{display:grid; grid-template-columns:1fr auto; grid-template-areas:"crumbs crumbs" "back acts"; align-items:center; background:#fff; border:1px solid var(--line); border-radius:16px; margin:12px 0 0; padding:0 12px; box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.pphead svg{width:17px; height:17px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.crumbs{grid-area:crumbs; display:flex; flex-wrap:nowrap; align-items:center; gap:7px; min-width:0; padding:11px 2px 10px; border-bottom:1px solid var(--line); font-size:13.5px; white-space:nowrap}
+.crumbs button{display:flex; align-items:center; gap:4px; background:none; border:0; padding:2px 0; font:inherit; color:var(--muted); min-width:0; flex:0 1 auto}
+.crumbs button span, .crumbs button{overflow:hidden; text-overflow:ellipsis}
+.crumbs button[data-crumb="cat"]{display:block}
+.crumbs .chome{flex:0 0 auto}
+.crumbs button:last-child{color:var(--ink); font-weight:700; flex:0 0 auto}
+.crumbs .sep{color:#A8B1C2; font-size:17px; line-height:1; flex:0 0 auto}
+.pphead .backbtn{grid-area:back; justify-self:start; height:38px; margin:9px 0; padding:0 16px; gap:6px; background:var(--ink); color:#fff; border:0; border-radius:10px; font-size:14px; white-space:nowrap}
+.pphead .ppacts{grid-area:acts; display:flex; gap:7px}
+.pphead .sharebtn{display:flex; align-items:center; gap:6px; height:38px; padding:0 13px; background:#F3F6FB; border:0; border-radius:10px}
+@media (min-width:900px){ .pphead{grid-template-columns:auto 1fr auto; grid-template-areas:"back crumbs acts"; gap:16px} .crumbs{border-bottom:0} }
 .brandchips{padding:10px 0 0 !important; margin:0 !important; max-width:none !important; align-items:center}
 .brandchips .chip{flex:0 0 auto}
 .brandchips .blbl{font-size:13px; color:var(--muted); font-weight:700; flex:0 0 auto}
@@ -2310,7 +2322,7 @@ function bindCustomer(){
 function crumbsHTML(p){
   const sub = p.sub ? catSubs(p.cat).find(x => x.id === p.sub) : null;
   const sep = `<span class="sep">‹</span>`;
-  return `<nav class="crumbs" aria-label="איפה אני"><button data-crumb="home">🏠 ראשי</button>${sep}<button data-crumb="cat">${esc(catName(p.cat))}</button>${sub ? `${sep}<button data-crumb="sub">${esc(sub.name)}</button>` : ""}</nav>`;
+  return `<nav class="crumbs" aria-label="איפה אני"><button data-crumb="home" class="chome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span>ראשי</span></button>${sep}<button data-crumb="cat">${esc(catName(p.cat))}</button>${sub ? `${sep}<button data-crumb="sub">${esc(sub.name)}</button>` : ""}</nav>`;
 }
 const SIM_T = "מוצרים דומים", ADDON_T = "כדאי להוסיף להזמנה";
 /* תת-קטגוריה של המוצר → מה נהוג להוסיף איתו */
@@ -2413,10 +2425,10 @@ function renderProduct(){
   </div></header>
   ${vatBanner()}
   <main>
-    ${crumbsHTML(p)}
-    <div class="pptop">
-      <button class="backbtn" id="ppback">→ חזרה ${prodStack.length ? "למוצר הקודם" : "ל" + esc(viaList ? (view.q.trim() ? "תוצאות החיפוש" : catLabel(view.cat)) : catName(p.cat))}</button>
-      <span style="display:flex;gap:6px"><button class="sharebtn" id="ppretail">📸 לסטטוס שלכם</button><button class="sharebtn" id="ppshare">🔗 שיתוף</button></span>
+    <div class="pphead">
+      ${crumbsHTML(p)}
+      <button class="backbtn" id="ppback" aria-label="חזרה ${prodStack.length ? "למוצר הקודם" : "ל" + esc(viaList ? (view.q.trim() ? "תוצאות החיפוש" : catLabel(view.cat)) : catName(p.cat))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><span>חזרה</span></button>
+      <span class="ppacts"><button class="sharebtn" id="ppretail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7 10 4.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>לסטטוס</span></button><button class="sharebtn" id="ppshare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4.1M8.4 13.2l7.2 4.1"/></svg><span>שיתוף</span></button></span>
     </div>
     <div class="pp">
       <div class="ppmainwrap"><img id="ppmain" src="${imgs[0] || ""}" alt="${esc(p.name)}"></div>
