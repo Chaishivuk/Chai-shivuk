@@ -175,29 +175,29 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .ptier{font-size:12px; color:var(--green-dark); font-weight:600; background:#EAF7EF; border-radius:6px; padding:2px 7px; width:fit-content}
 .addbtn{margin-top:auto; background:var(--green); color:#fff; font-weight:700; border-radius:9px; padding:9px; transition:.15s}
 .addbtn:active{transform:scale(.97)}
-.addbtn.lockbtn{background:#5B21B6; font-size:14px}
-.lockbar{display:block; width:100%; background:linear-gradient(90deg,#6D28D9,#4C1D95); color:#fff; text-align:center; font-size:14px; font-weight:700; padding:9px 12px; line-height:1.6; cursor:pointer}
-.lockbar b{background:#fff; color:#4C1D95; border-radius:999px; padding:2px 12px; margin-inline-start:8px; display:inline-block; white-space:nowrap}
-.lockbar.adm{background:#0F766E; font-size:13px; padding:6px 12px}
+.addbtn.lockbtn{background:#fff; color:var(--ink); border:1.5px solid var(--ink); font-size:14px}
+.lockbar{display:block; width:100%; background:#fff; color:var(--ink); border-bottom:1px solid var(--line); text-align:center; font-size:14px; font-weight:700; padding:9px 12px; line-height:1.6; cursor:pointer}
+.lockbar b{background:var(--green); color:#fff; border-radius:8px; padding:2px 12px; margin-inline-start:8px; display:inline-block; white-space:nowrap}
+.lockbar.adm{background:#0F766E; color:#fff; font-size:13px; padding:6px 12px}
 .lockbar.adm b{color:#0F766E; cursor:pointer}
-.plock{font-size:14px; font-weight:800; color:#5B21B6; cursor:pointer}
+.plock{font-size:14px; font-weight:800; color:var(--ink); cursor:pointer}
 .addbtn.inc{background:#EAF7EF; color:var(--green-dark); display:flex; align-items:center; justify-content:space-between; padding:5px 8px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
 .badge{position:absolute; top:8px; right:8px; z-index:2; font-size:11.5px; font-weight:700; color:#fff; border-radius:6px; padding:3px 8px}
 .badge.sale{background:var(--amber)} .badge.new{background:var(--green)}
-.newban{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#6D28D9,#A855F7);color:#fff;font:inherit;text-align:right;cursor:pointer;box-shadow:0 8px 22px rgba(109,40,217,.28)}.newban .nbt{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.newban b{font-size:21px}.newban .nbt>span{font-size:14px;opacity:.95;line-height:1.35}.newban em{font-style:normal;align-self:flex-start;margin-top:4px;background:#fff;color:#6D28D9;font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px}.newban .nbp{display:grid;grid-template-columns:repeat(2,52px);gap:6px;flex:none}.newban .nbp img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
-.awhead{margin:14px 0 0;background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.awhead b{font-size:17px}.awhead span{font-size:14px;opacity:.95}
-.badge.promo{right:auto; left:8px; background:#7C3AED}
-.tag.promo{background:#7C3AED}
+.newban{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;text-align:right;cursor:pointer;box-shadow:0 6px 16px rgba(20,33,61,.2)}.newban .nbt{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.newban b{font-size:21px}.newban .nbt>span{font-size:14px;opacity:.95;line-height:1.35}.newban em{font-style:normal;align-self:flex-start;margin-top:4px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px}.newban .nbp{display:grid;grid-template-columns:repeat(2,52px);gap:6px;flex:none}.newban .nbp img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.awhead{margin:14px 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.awhead b{font-size:17px}.awhead span{font-size:14px;opacity:.95}
+.badge.promo{right:auto; left:8px; background:var(--ink)}
+.tag.promo{background:var(--ink)}
 .noteline{margin-top:6px; font-size:13.5px; font-weight:700; color:#14213D; background:#EEF2F7; border-radius:8px; padding:5px 9px; width:fit-content}
-.promobox{margin-top:10px; background:#F3EEFF; border:1.5px solid #DDD0FE; border-radius:12px; padding:10px 12px; color:#4C1D95}
+.promobox{margin-top:10px; background:#F1F4F9; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; color:var(--ink)}
 .promobox .ph{font-weight:800; font-size:15px}
 .promobox .pw{margin-top:6px; font-size:15px}
-.promobox .pw b{font-family:'Rubik','Segoe UI',system-ui,Arial,sans-serif; font-size:20px; color:#6D28D9}
+.promobox .pw b{font-family:'Rubik','Segoe UI',system-ui,Arial,sans-serif; font-size:20px; color:var(--ink)}
 .promobox .pw s{color:var(--muted); font-size:13px; margin-inline-start:4px}
 .promobox .ps{margin-top:2px; font-size:13px; color:#6B5B95; font-weight:600}
-.promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:#6D28D9; background:#F3EEFF; border-radius:8px; padding:5px 9px; width:fit-content}
-.freeline{margin-top:4px; font-size:12px; font-weight:800; color:#6D28D9}
+.promoline{margin-top:6px; font-size:13.5px; font-weight:700; color:var(--ink); background:#F1F4F9; border-radius:8px; padding:5px 9px; width:fit-content}
+.freeline{margin-top:4px; font-size:12px; font-weight:800; color:var(--green-dark)}
 .apill.awei{background:#EDE9FE; color:#5B21B6}
 .apill.hid{background:#FEE2E2; color:#991B1B}
 .oos .pimg{filter:grayscale(1); opacity:.55}
@@ -662,6 +662,12 @@ html.a11y-contrast .fsbox, html.a11y-contrast .ltbtn, html.a11y-contrast .allbtn
 @media (min-width:640px){ .fsheet{align-items:center} .fsbox{border-radius:16px} }
 @media (min-width:900px){ .ltbtn{flex:0 0 230px} .allbtn{max-width:360px; margin-inline:auto} }
 
+svg.ico{width:1.15em; height:1.15em; flex:0 0 auto; display:inline-block; vertical-align:-.2em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.cathome svg.ico{width:36px; height:36px; stroke-width:1.7; color:var(--ink)}
+.smimg.home svg.ico{width:22px; height:22px; color:var(--ink)}
+.cathome{display:flex}
+.lockbar svg.ico, h3 svg.ico{margin-inline-end:2px}
+
 /* Category manager */
 .catrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .catrow input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -796,6 +802,30 @@ body:has(.modal.show) .a11yfab{
 <div class="toast" id="toast"></div>
 
 <script>
+/* אייקוני קו אחידים (במקום אימוג'ים) */
+const ICONS = {
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>',
+  gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C9 7 7.500 6 7.500 4.800S9 3 12 7c3-4 4.500-3.400 4.500-2.200S15 7 12 7z"/>',
+  camera: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7 10 4.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.5"/>',
+  install: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7m0 0-3-3m3 3 3-3M10.500 18h3"/>',
+  list: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 17h3"/>',
+  access: '<circle cx="12" cy="4.500" r="1.800"/><path d="M5 8.500c4.500 1.500 9.500 1.500 14 0M12 9.800V14m0 0-3 6.500M12 14l3 6.500"/>',
+  trash: '<path d="M4 7h16M10 7V4h4v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
+  save: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  bolt: '<path d="M13 3 5 13.500h6L10 21l9-11h-6z"/>',
+  bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/>',
+  bulb: '<path d="M9 17h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.500 3 8.200 7 10 4-1.800 7-5.500 7-10V6z"/>',
+  cart: '<path d="M3 4h2.500l2.200 11h10.500l2-8H7"/><circle cx="9.500" cy="19.500" r="1.500"/><circle cx="16.500" cy="19.500" r="1.500"/>',
+  repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12m0 0-3-3m3 3-3 3M20 13v2a3 3 0 0 1-3 3H5m0 0 3 3m-3-3 3-3"/>',
+  printer: '<path d="M7 9V4h10v5M7 18H5v-8h14v8h-2M7 15h10v5H7z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.800 2.800L16.500 9.500"/>',
+};
+function ico(n){ return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; }
 
 const WA_NUMBER = "972528864040";
 const ORDER_MAIL = "Ys0533126330@gmail.com";
@@ -1020,7 +1050,7 @@ async function custLogin(pw){
 function openLogin(){
   const m = ensureModal();
   const num = !(DB && DB.settings && DB.settings.lockNum === false);
-  m.innerHTML = `<div class="mbox" style="max-width:380px;text-align:center"><h3>🔒 כניסת לקוחות</h3>
+  m.innerHTML = `<div class="mbox" style="max-width:380px;text-align:center"><h3>${ico("lock")} כניסת לקוחות</h3>
     <div class="hint" style="margin-bottom:12px;font-size:14px">המחירים באתר מוצגים ללקוחות בלבד.<br>הקלידו את הסיסמה שקיבלתם מאיתנו:</div>
     <div class="fld"><input id="lg_pw" type="password" ${num ? 'inputmode="numeric"' : ""} autocomplete="current-password" dir="ltr" placeholder="סיסמה" style="text-align:center;font-size:19px;letter-spacing:2px"></div>
     <div class="err" id="lg_err" style="display:none;margin:8px 0"></div>
@@ -1063,13 +1093,13 @@ function lockBarHTML(){
   if(!lockOn()) return "";
   /* במכשיר של המנהל (קישור סטטיסטיקה מחובר) המחירים מוצגים – אומרים את זה בבירור, ואפשר לראות את האתר כמו לקוח */
   if(PRICE_MODE === "admin")
-    return `<div class="lockbar adm">🔓 מצב מנהל – רק אתה רואה מחירים<b data-asguest="1">לראות כמו לקוח</b></div>`;
-  const back = asGuest() ? `<div class="lockbar adm" style="padding:5px">👁 צפייה כלקוח<b data-asguest="0">חזרה למצב מנהל</b></div>` : "";
-  return locked() ? back + `<button class="lockbar" data-login>🔒 המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
+    return `<div class="lockbar adm">${ico("unlock")} מצב מנהל – רק אתה רואה מחירים<b data-asguest="1">לראות כמו לקוח</b></div>`;
+  const back = asGuest() ? `<div class="lockbar adm" style="padding:5px">${ico("eye")} צפייה כלקוח<b data-asguest="0">חזרה למצב מנהל</b></div>` : "";
+  return locked() ? back + `<button class="lockbar" data-login>${ico("lock")} המחירים מוצגים ללקוחות בלבד<b>כניסה עם סיסמה</b></button>` : "";
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-asguest]"); if(b){ e.preventDefault(); setAsGuest(b.dataset.asguest === "1"); } });
-function lockPrice(){ return HIDEP ? "" : `<span class="plock" data-login>🔒 מחיר ללקוחות</span>`; }
-function lockBtn(){ return HIDEP ? "" : `<button class="addbtn lockbtn" data-login>🔒 כניסה למחיר</button>`; }
+function lockPrice(){ return HIDEP ? "" : `<span class="plock" data-login>${ico("lock")} מחיר ללקוחות</span>`; }
+function lockBtn(){ return HIDEP ? "" : `<button class="addbtn lockbtn" data-login>${ico("lock")} כניסה למחיר</button>`; }
 /* מוצר בלי שדות המחיר – לשמירה בקובץ הציבורי כשהנעילה דולקת */
 function stripPrices(p){
   const o = {...p}, on = o.sale != null;
@@ -1169,7 +1199,7 @@ function promoUnit(p){
 function promoBoxHTML(p){
   if(!p.promo || !p.stock) return "";
   const free = p.promo.free || 1;
-  const head = `🎁 מבצע ${esc(p.promo.label)}: קונים ${p.promo.buy} יח' ומקבלים ${free > 1 ? free + " יח'" : "יחידה"} חינם`;
+  const head = `מבצע ${esc(p.promo.label)}: קונים ${p.promo.buy} יח' ומקבלים ${free > 1 ? free + " יח'" : "יחידה"} חינם`;
   const u = locked() ? null : promoUnit(p);
   return `<div class="promobox"><div class="ph">${head}</div>${u ? `
     <div class="pw">מחיר משוקלל ליחידה: <b>${nis(u.w)}</b> <s>${nis(u.unit)}</s></div>
@@ -1462,7 +1492,7 @@ function menuLinks(){
     ...DB.categories.map(c => ({id: c.id, name: c.name, n: DB.products.filter(p => p.cat === c.id).length}))
   ];
   return rows.map(r => `<button class="smrow ${view.cat === r.id ? "on" : ""}" data-menu="${r.id}">
-      ${r.id === "home" ? `<span class="smimg home">🏠</span>` : `<img class="smimg" src="cats/cat-${r.id}.jpg?v=${ASSET_VER}" alt="" loading="lazy" onerror="this.style.display='none'">`}
+      ${r.id === "home" ? `<span class="smimg home">${ico("home")}</span>` : `<img class="smimg" src="cats/cat-${r.id}.jpg?v=${ASSET_VER}" alt="" loading="lazy" onerror="this.style.display='none'">`}
       <span class="smname">${esc(r.name)}</span>${r.n === null ? "" : `<b>${r.n}</b>`}
     </button>`).join("");
 }
@@ -1508,7 +1538,7 @@ function giftBannerHTML(){
   const g = giftPromo(); if(!g) return "";
   const nb = t => `<span style="white-space:nowrap">${t}</span>`;
   const parts = giftTiers(g).map(t => nb("מעל " + nis(t.min) + " – " + giftCount(t.n)));
-  return `<button class="giftbar" id="giftbar">🎁 ${esc(g.title || "מבצע")}: ${parts.join(" · ")}${g.untilText ? " · " + nb(esc(g.untilText)) : ""}</button>`;
+  return `<button class="giftbar" id="giftbar">${ico("gift")} ${esc(g.title || "מבצע")}: ${parts.join(" · ")}${g.untilText ? " · " + nb(esc(g.untilText)) : ""}</button>`;
 }
 function showGiftInfo(){
   const g = giftPromo(); if(!g) return;
@@ -1518,9 +1548,9 @@ function showGiftInfo(){
     return `<div style="flex:1 1 30%;min-width:96px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px">
       ${p && (p.th || p.img) ? `<img src="${p.th || p.img}" alt="" style="width:84px;height:84px;object-fit:contain">` : ""}
       <div style="font-weight:800;font-size:13px;margin-top:4px;line-height:1.3">${esc(x.label)}</div></div>`; };
-  m.innerHTML = `<div class="mbox"><h3>🎁 ${esc(g.title || "מבצע")}</h3>
+  m.innerHTML = `<div class="mbox"><h3>${ico("gift")} ${esc(g.title || "מבצע")}</h3>
     <div class="hint" style="margin-bottom:10px">${g.untilText ? esc(g.untilText) + ". " : ""}בוחרים את המתנות בסל, לפני שליחת ההזמנה.</div>
-    ${tiers.map(t => `<div style="font-weight:800;margin:5px 0">מעל ${nis(t.min)} – ${t.n >= gifts.length ? "כל המתנות! 🎉" : giftCount(t.n) + " לבחירתכם"}</div>`).join("")}
+    ${tiers.map(t => `<div style="font-weight:800;margin:5px 0">מעל ${nis(t.min)} – ${t.n >= gifts.length ? "כל המתנות!" : giftCount(t.n) + " לבחירתכם"}</div>`).join("")}
     <div style="font-weight:800;margin:12px 0 6px;color:var(--muted);font-size:13.5px">המתנות לבחירה:</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">${gifts.map(card).join("")}</div>
     <div class="mact"><button class="save" id="gi_ok" style="width:100%">מעולה, לקניות</button></div></div>`;
@@ -1533,10 +1563,10 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 function giftBoxHTML(total){
   const st = giftState(total); if(!st) return "";
   const more = st.next ? `${goalBar(total, st.next.min)}<div class="gtxt">נשארו רק ${nis(Math.ceil(st.toNext))} ומקבלים ${st.next.n >= st.gifts.length ? "את כל המתנות" : giftCount(st.next.n)}!</div>` : "";
-  if(st.n === 0) return `<div class="giftbox">🎁 <b>עוד ${nis(Math.ceil(st.toNext))}</b> ומקבלים ${giftCount(st.next.n)} לבחירה!${goalBar(total, st.next.min)}</div>`;
-  if(st.all) return `<div class="giftbox">🎉 <b>מגיעות לך כל המתנות:</b> ${esc(st.gifts.map(x => x.label).join(" + "))}</div>`;
+  if(st.n === 0) return `<div class="giftbox">${ico("gift")} <b>עוד ${nis(Math.ceil(st.toNext))}</b> ומקבלים ${giftCount(st.next.n)} לבחירה!${goalBar(total, st.next.min)}</div>`;
+  if(st.all) return `<div class="giftbox">${ico("gift")} <b>מגיעות לך כל המתנות:</b> ${esc(st.gifts.map(x => x.label).join(" + "))}</div>`;
   const picked = new Set(st.picks.map(x => x.pid)), full = picked.size >= st.n;
-  return `<div class="giftbox">🎁 <b>מגיעות לך ${giftCount(st.n)} – בחרו ${st.n === 1 ? "אחת" : st.n}:</b>
+  return `<div class="giftbox">${ico("gift")} <b>מגיעות לך ${giftCount(st.n)} – בחרו ${st.n === 1 ? "אחת" : st.n}:</b>
       ${st.gifts.map(x => { const on = picked.has(x.pid);
         return `<label${!on && full ? ' style="opacity:.45"' : ""}><input type="checkbox" name="giftpick" value="${esc(x.pid)}" ${on ? "checked" : ""} ${!on && full ? "disabled" : ""}>${esc(x.label)}</label>`; }).join("")}
       <div class="more" style="font-weight:700">${full ? "✓ נבחרו " + giftCount(st.n) : "נבחרו " + picked.size + " מתוך " + st.n}</div>${more}</div>`;
@@ -1545,7 +1575,7 @@ function giftLines(total){
   const st = giftState(total); if(!st || st.n === 0) return [];
   const names = st.picks.map(x => x.label), left = st.n - st.picks.length;
   if(left > 0) names.push("עוד " + giftCount(left) + " לבחירה");
-  return ["🎁 " + (st.n === 1 ? "מתנה" : st.n + " מתנות") + " (" + (st.g.title || "מבצע") + "): " + names.join(" + ")];
+  return [(st.n === 1 ? "מתנה" : st.n + " מתנות") + " (" + (st.g.title || "מבצע") + "): " + names.join(" + ")];
 }
 function vatBanner(){
   const t = vatText();
@@ -1906,7 +1936,7 @@ function bindRetailShare(){}
 function openRetailShare(p){
   const m = ensureModal(), c = retailCfg(), cu = loadCust();
   const store = c.store != null ? c.store : (cu.name || ""), phone = c.phone != null ? c.phone : (cu.phone || "");
-  m.innerHTML = `<div class="mbox"><h3>📸 סטטוס לחנות שלכם</h3>
+  m.innerHTML = `<div class="mbox"><h3>${ico("camera")} סטטוס לחנות שלכם</h3>
     <div class="hint" style="margin-bottom:10px">תמונה מעוצבת של המוצר לסטטוס או לקבוצה של הלקוחות שלכם. <b>המחיר הסיטונאי לא מופיע בה</b> – רק המחיר שתכתבו.</div>
     <div class="fld"><label>המחיר שלכם ללקוח (₪) – לא חובה</label><input id="rs_price" type="number" inputmode="decimal" placeholder="ריק = בלי מחיר"></div>
     <div class="fld"><label>שם החנות</label><input id="rs_store" maxlength="40" value="${esc(store)}" placeholder="למשל: סלולר המרכז"></div>
@@ -2009,7 +2039,7 @@ function render(){
     {id:"all", name:"כל המוצרים"},
     ...DB.categories
   ].map(c => `<button class="catbtn ${view.cat===c.id?"on":""}" data-cat="${c.id}">
-      <span class="catring">${c.id === "home" ? `<span class="cathome">🏠</span>` : catThumb(c.id)}</span>
+      <span class="catring">${c.id === "home" ? `<span class="cathome">${ico("home")}</span>` : catThumb(c.id)}</span>
       <span class="catlbl">${esc(c.name)}</span>
     </button>`).join("");
   const chipsAll = storyChip() + chips;
@@ -2041,7 +2071,7 @@ function render(){
     body = listTools([], bf.names) + (nw.length ? section(`מוצרים חדשים (${bf.list.length})`, "new", sortList(bf.list)) : `<div class="empty">אין כרגע מוצרים חדשים</div>`);
   } else if(view.cat === "awei"){
     const aw = DB.products.filter(p => p.awei);
-    body = `<div class="awhead"><b>חדש בחי שיווק: הקולקציה של AWEI</b><span>🎁 על כל 10 יח' מקבלים 1 חינם · ובחלק מהמוצרים 5+1</span></div>` +
+    body = `<div class="awhead"><b>חדש בחי שיווק: הקולקציה של AWEI</b><span>${ico("gift")} על כל 10 יח' מקבלים 1 חינם · ובחלק מהמוצרים 5+1</span></div>` +
       listTools([], []) + section(`מוצרי AWEI (${aw.length})`, "", sortList(aw));
   } else if(view.cat === "all"){
     const bf = brandFilter(DB.products);
@@ -2075,7 +2105,7 @@ function render(){
   <nav class="catstrip">${chipsAll}</nav>
   <main>${body}${body ? `<button class="totopbtn" id="totop">↑ חזרה לתחילת הרשימה</button>` : ""}</main>
   <footer>
-    <button class="instbtn" id="instbtn"><span class="ic">📲</span> התקנת האפליקציה בנייד</button>
+    <button class="instbtn" id="instbtn"><span class="ic">${ico("install")}</span> התקנת האפליקציה בנייד</button>
     <div class="big">למכירה בכמויות – צרו קשר</div>
     <div>וואטסאפ: <a href="https://wa.me/972528864040" style="color:#4ADE80;text-decoration:none">052-886-4040</a></div>
     <div>מייל להזמנות: <a href="mailto:Ys0533126330@gmail.com" style="color:#4ADE80;text-decoration:none">Ys0533126330@gmail.com</a></div>
@@ -2090,26 +2120,26 @@ function render(){
   <div class="overlay" id="overlay"></div>
   <aside class="sidemenu" id="sidemenu">
     <div class="smhead"><h3>קטגוריות</h3><button id="closemenu">✕</button></div>
-    <button class="instsm" id="instsm">📲 התקנת האפליקציה בנייד</button>
-    <button class="ordlink" id="myorders" style="width:calc(100% - 16px);margin:8px 8px 4px">📋 ההזמנות הקודמות שלי</button>
-    <button class="ordlink" data-a11yopen style="width:calc(100% - 16px);margin:0 8px 4px">♿ נגישות</button>
+    <button class="instsm" id="instsm">${ico("install")} התקנת האפליקציה בנייד</button>
+    <button class="ordlink" id="myorders" style="width:calc(100% - 16px);margin:8px 8px 4px">${ico("list")} ההזמנות הקודמות שלי</button>
+    <button class="ordlink" data-a11yopen style="width:calc(100% - 16px);margin:0 8px 4px">${ico("access")} נגישות</button>
     <div class="smlist">${menuLinks()}</div>
   </aside>
   <div class="drawer" id="drawer">
-    <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">📋 הזמנות קודמות</button><button id="clearcart" class="clrbtn">🗑️ ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
+    <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">${ico("list")} הזמנות קודמות</button><button id="clearcart" class="clrbtn">${ico("trash")} ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
     <div class="dlist" id="dlist"></div>
     <div class="dsum">
       <div id="dsumbox"></div>
       <div class="custbox">
         <input id="cu_name" placeholder="שם החנות / העסק *" autocomplete="organization" maxlength="60">
         <input id="cu_phone" type="tel" inputmode="tel" placeholder="טלפון *" autocomplete="tel" dir="ltr" maxlength="20">
-        <div class="cunote">💾 השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
+        <div class="cunote">${ico("save")} השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
       </div>
       <button class="wabtn" id="sendwa">
         <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.83 14.12c-.25.7-1.44 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.52.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z"/></svg>
         שליחת ההזמנה בוואטסאפ
       </button>
-      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
+      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">${ico("mail")} שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
     </div>
   </div>`;
 
@@ -2468,16 +2498,16 @@ function renderProduct(){
   const badge = (isSale(p) ? `<span class="tag sale">${saleLabel(p)}</span>` : (p.isNew ? `<span class="tag new">חדש</span>` : "")) +
     (p.promo && p.stock ? ` <span class="tag promo">מבצע ${esc(p.promo.label)}</span>` : "");
   const lk = locked();
-  const prices = lk && HIDEP ? "" : lk ? `<span class="plock" data-login style="font-size:17px">🔒 המחיר מוצג ללקוחות בלבד – לחצו לכניסה</span>` : (p.sale != null && p.sale !== p.price)
+  const prices = lk && HIDEP ? "" : lk ? `<span class="plock" data-login style="font-size:17px">${ico("lock")} המחיר מוצג ללקוחות בלבד – לחצו לכניסה</span>` : (p.sale != null && p.sale !== p.price)
     ? `<span class="pprice" style="font-size:22px">${nis(p.sale)}</span><span class="pold">${nis(p.price)}</span>`
     : `<span class="pprice" style="font-size:22px">${nis(basePrice(p))}</span>`;
   const tier = p.tier && !lk ? `<div class="ptier" style="margin-top:6px">מעל ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</div>` : "";
   const tierBtn = (!lk && p.tier && p.stock && qty < p.tier.qty && !optReq(p))
-    ? `<button class="tierbtn" data-tierk="${esc(key)}" data-tierq="${p.tier.qty}">⚡ הוסף ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</button>` : "";
+    ? `<button class="tierbtn" data-tierk="${esc(key)}" data-tierq="${p.tier.qty}">${ico("bolt")} הוסף ${p.tier.qty} יח' – ${nis(p.tier.price)} ליח'</button>` : "";
   let btn;
-  if(!p.stock) btn = `<button class="oosbtn" disabled>אזל במלאי</button><button class="notifybtn" data-notify="${p.id}">🔔 עדכנו אותי כשהמוצר חוזר למלאי</button>`;
+  if(!p.stock) btn = `<button class="oosbtn" disabled>אזל במלאי</button><button class="notifybtn" data-notify="${p.id}">${ico("bell")} עדכנו אותי כשהמוצר חוזר למלאי</button>`;
   else if(lk && HIDEP) btn = "";
-  else if(lk) btn = `<button class="addbtn lockbtn" data-login style="width:100%;padding:12px;font-size:16px">🔒 כניסה עם סיסמה לצפייה במחיר ולהזמנה</button>`;
+  else if(lk) btn = `<button class="addbtn lockbtn" data-login style="width:100%;padding:12px;font-size:16px">${ico("lock")} כניסה עם סיסמה לצפייה במחיר ולהזמנה</button>`;
   else if(req){
     const tot = pidQty(p.id);
     btn = `<div class="optlist"><div class="oh">בחרו ${esc(optName(p))} וכמות לכל אחד:</div>
@@ -2528,7 +2558,7 @@ function renderProduct(){
     ${moreHTML(p)}
   </main>
   <footer>
-    <button class="instbtn" id="instbtn2"><span class="ic">📲</span> התקנת האפליקציה בנייד</button>
+    <button class="instbtn" id="instbtn2"><span class="ic">${ico("install")}</span> התקנת האפליקציה בנייד</button>
     <div class="big">למכירה בכמויות – צרו קשר</div>
     <div>וואטסאפ: <a href="https://wa.me/972528864040" style="color:#4ADE80;text-decoration:none">052-886-4040</a></div>
     <div>מייל להזמנות: <a href="mailto:Ys0533126330@gmail.com" style="color:#4ADE80;text-decoration:none">Ys0533126330@gmail.com</a></div>
@@ -2542,17 +2572,17 @@ function renderProduct(){
   </div>
   <div class="overlay" id="overlay"></div>
   <div class="drawer" id="drawer">
-    <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">📋 הזמנות קודמות</button><button id="clearcart" class="clrbtn">🗑️ ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
+    <div class="dhead"><h3>ההזמנה שלי</h3><span style="display:flex;align-items:center;gap:8px"><button id="cartorders" class="ordbtn">${ico("list")} הזמנות קודמות</button><button id="clearcart" class="clrbtn">${ico("trash")} ריקון</button><button id="closecart" style="font-size:22px;min-width:36px;min-height:36px" aria-label="סגירה">✕</button></span></div>
     <div class="dlist" id="dlist"></div>
     <div class="dsum">
       <div id="dsumbox"></div>
       <div class="custbox">
         <input id="cu_name" placeholder="שם החנות / העסק *" autocomplete="organization" maxlength="60">
         <input id="cu_phone" type="tel" inputmode="tel" placeholder="טלפון *" autocomplete="tel" dir="ltr" maxlength="20">
-        <div class="cunote">💾 השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
+        <div class="cunote">${ico("save")} השאירו שם וטלפון – ונשמור לכם את העגלה גם אם תצאו באמצע. הפרטים משמשים רק לטיפול בהזמנות.</div>
       </div>
       <button class="wabtn" id="sendwa">שליחת ההזמנה בוואטסאפ</button>
-      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">✉ שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
+      <details class="mailmore"><summary>מעדיפים לשלוח במייל?</summary><div class="mailrow"><button class="mailbtn" id="sendmail">${ico("mail")} שליחה במייל</button><button class="gmailbtn" id="sendmailgmail">שליחה דרך Gmail</button></div></details>
     </div>
   </div>`;
   $("#ppback").onclick = backToList;
@@ -2662,7 +2692,7 @@ function sumBoxHTML(){
   const k = cartCalc();
   const nd = nudgeInfo();
   let h = "";
-  if(k.tierD > 0) h += `<div class="pnudge pwin">🎉 ${esc(k.tier.label || ("קנייה מעל " + nis(+k.tier.min || 0)))} – ${esc(ruleText(k.tier))}</div>`;
+  if(k.tierD > 0) h += `<div class="pnudge pwin">${ico("check")} ${esc(k.tier.label || ("קנייה מעל " + nis(+k.tier.min || 0)))} – ${esc(ruleText(k.tier))}</div>`;
   else if(nd) h += `<div class="pnudge">${esc(nd.text)}${goalBar(k.sub, +nd.tier.min)}</div>`;
   if(k.disc > 0 || k.vat > 0){
     h += `<div class="srow"><span>סכום ביניים</span><span>${nis(k.sub)}</span></div>`;
@@ -2711,7 +2741,7 @@ function promoPulse(){
   const k = cartCalc();
   if(k.tier){
     const key = "w" + k.tier.min + "-" + k.tier.val;
-    if(lastWinKey !== key){ lastWinKey = key; lastNudgeKey = null; toast("🎉 ההנחה הופעלה: " + ruleText(k.tier)); }
+    if(lastWinKey !== key){ lastWinKey = key; lastNudgeKey = null; toast("ההנחה הופעלה: " + ruleText(k.tier)); }
     return;
   }
   lastWinKey = null;
@@ -2731,7 +2761,7 @@ function updateCartUI(){
   bar.classList.add("show");
   $("#cbcount").textContent = n + " פריטים";
   if(locked()){
-    $("#cbsum").textContent = "🔒 כניסה למחירים";
+    $("#cbsum").innerHTML = ico("lock") + " כניסה למחירים";
     const c0 = $("#cbnudge"); if(c0) c0.style.display = "none";
     return;
   }
@@ -2766,7 +2796,7 @@ function recsFor(items){
 function recsHTML(items){
   const r = recsFor(items);
   if(!r.length) return "";
-  return `<div class="recs"><h4>💡 מומלץ להוסיף להזמנה</h4><div class="rr">${r.map(p => `
+  return `<div class="recs"><h4>${ico("bulb")} מומלץ להוסיף להזמנה</h4><div class="rr">${r.map(p => `
     <div class="rc">${p.img ? `<img src="${p.img}" alt="" loading="lazy">` : ""}
       <div class="n">${esc(p.name)}</div><div class="p">${nis(effPrice(p, 1))}</div>
       <button data-radd="${p.id}">+ הוסף</button></div>`).join("")}</div></div>`;
@@ -2790,7 +2820,7 @@ function caseOffers(items){
 function caseOffersHTML(items){
   const o = caseOffers(items);
   if(!o.length) return "";
-  return `<div class="recs"><h4>🛡️ מגן לפלאפונים שבהזמנה</h4><div class="rr">${o.map(x => `
+  return `<div class="recs"><h4>${ico("shield")} מגן לפלאפונים שבהזמנה</h4><div class="rr">${o.map(x => `
     <div class="rc">${(x.c.img || x.cp.img) ? `<img src="${x.c.img || x.cp.img}" alt="" loading="lazy">` : ""}
       <div class="n">${esc(x.cp.offerName || "מגן")} ${esc(x.c.n)}</div><div class="p">${nis(effPrice(x.cp, x.q))} ליח'</div>
       <button data-caseadd="${esc(x.k)}" data-caseq="${x.q}">+ הוסף ${x.q}</button></div>`).join("")}</div></div>`;
@@ -2810,14 +2840,14 @@ function openCart(){
         <div class="s">מק"ט ${skuOf(p, color)} · ${nis(effPrice(p, qty))} ליח'${needsVat(p) ? ' · לא כולל מע"מ' : ""}</div>
         ${p.note ? `<div class="tierhint">⏱ ${esc(p.note)}</div>` : ""}
         ${p.promo ? (() => { const f = promoFree(p, qty), left = p.promo.buy - (qty % p.promo.buy);
-          return (f ? `<div class="freeline">🎁 +${f} יח' חינם (מבצע ${esc(p.promo.label)})</div>` : "") +
-            `<div class="tierhint" style="color:#6D28D9">עוד ${left} יח' ומקבלים ${f ? "עוד " : ""}${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} חינם${goalBar(qty % p.promo.buy || 0.0001, p.promo.buy)}</div>`; })() : ""}
+          return (f ? `<div class="freeline">${ico("gift")} +${f} יח' חינם (מבצע ${esc(p.promo.label)})</div>` : "") +
+            `<div class="tierhint" style="color:var(--green-dark)">עוד ${left} יח' ומקבלים ${f ? "עוד " : ""}${p.promo.free > 1 ? p.promo.free + " יח'" : "יחידה"} חינם${goalBar(qty % p.promo.buy || 0.0001, p.promo.buy)}</div>`; })() : ""}
         ${p.tier && p.tier.qty > qty && p.tier.price < basePrice(p) ? `<div class="tierhint">עוד ${p.tier.qty - qty} יח' ומקבלים ${nis(p.tier.price)} ליח'${goalBar(qty, p.tier.qty)}</div>` : ""}
       </div>
       <div class="qty">
         <button data-cadd="${esc(key)}">+</button><b>${qty}</b><button data-csub="${esc(key)}">−</button>
       </div>
-    </div>`).join("") + (_items.length ? caseOffersHTML(_items) + recsHTML(_items) : `<div class="cempty"><b>🛒 העגלה ריקה</b>מוסיפים מוצרים מהקטלוג בלחיצה על +</div>`);
+    </div>`).join("") + (_items.length ? caseOffersHTML(_items) + recsHTML(_items) : `<div class="cempty"><b>${ico("cart")} העגלה ריקה</b>מוסיפים מוצרים מהקטלוג בלחיצה על +</div>`);
   list.querySelectorAll("[data-radd]").forEach(b => b.onclick = () => { bump(b.dataset.radd, 1); saveCart(); openCart(); updateCartUI(); toast("נוסף להזמנה"); });
   list.querySelectorAll("[data-caseadd]").forEach(b => b.onclick = () => { const q = +b.dataset.caseq || 1; bump(b.dataset.caseadd, q); saveCart(); openCart(); updateCartUI(); toast(q + " מגנים נוספו להזמנה"); });
   const sb = $("#dsumbox");
@@ -2845,7 +2875,7 @@ function ensureModal(){
 function askNotify(pid){
   const p = DB.products.find(x => x.id === pid); if(!p) return;
   const c = loadCust(), m = ensureModal();
-  m.innerHTML = `<div class="mbox"><h3>🔔 עדכון כשחוזר למלאי</h3>
+  m.innerHTML = `<div class="mbox"><h3>${ico("bell")} עדכון כשחוזר למלאי</h3>
     <div class="hint" style="margin-bottom:10px"><b>${esc(p.name)}</b> אזל כרגע. השאירו פרטים ונעדכן אתכם בוואטסאפ ברגע שהוא חוזר.</div>
     <div class="custbox" style="margin-top:0">
       <input id="nf_name" placeholder="שם החנות / העסק *" value="${esc(c.name || "")}" maxlength="60">
@@ -2862,7 +2892,7 @@ function askNotify(pid){
     if(badN || badP){ toast(badN ? "נא למלא שם" : "נא למלא טלפון תקין"); return; }
     saveCust({name, phone});
     logEvent({t: "notify", pid, cust: {name, phone: normPhone(phone)}});
-    m.classList.remove("show"); toast("נעדכן אתכם כשהמוצר יחזור 👍");
+    m.classList.remove("show"); toast("נעדכן אתכם כשהמוצר יחזור");
   };
 }
 document.addEventListener("click", e => {
@@ -2878,7 +2908,7 @@ function clearCart(){
 }
 function askClearCart(msg){
   const m = ensureModal();
-  m.innerHTML = `<div class="mbox"><h3>${msg ? "✅ ההזמנה נשלחה?" : "🗑️ ריקון העגלה"}</h3>
+  m.innerHTML = `<div class="mbox"><h3>${msg ? ico("check") + " ההזמנה נשלחה?" : ico("trash") + " ריקון העגלה"}</h3>
     <div class="hint" style="margin-bottom:14px">${msg || "כל המוצרים יוסרו מהעגלה. אי אפשר לבטל."}</div>
     <div class="mact"><button class="save" id="cc_yes">${msg ? "כן – לרוקן את העגלה" : "לרוקן"}</button><button class="cancel" id="cc_no">${msg ? "לא, להשאיר" : "ביטול"}</button></div></div>`;
   m.classList.add("show");
@@ -3015,10 +3045,10 @@ function openOrders(){
       <div class="oh"><span class="od">${fmtDate(o.t)}</span><b>${nis(o.total)}</b></div>
       <div class="om">${o.items.length} מוצרים · ${n} יח'${o.coupon ? " · קופון " + esc(o.coupon) : ""}</div>
       <div class="oi">${o.items.map(x => `${x.qty} × ${esc(x.name)}${x.color ? " (" + esc(x.color) + ")" : ""}`).join("<br>")}</div>
-      <div class="oa"><button class="again" data-again="${i}">🔁 הזמן שוב</button><button class="prt" data-oprint="${i}">🖨️ הדפסה</button><button class="del" data-odel="${i}">מחיקה</button></div>
+      <div class="oa"><button class="again" data-again="${i}">${ico("repeat")} הזמן שוב</button><button class="prt" data-oprint="${i}">${ico("printer")} הדפסה</button><button class="del" data-odel="${i}">מחיקה</button></div>
     </div>`;
   }).join("");
-  m.innerHTML = `<div class="mbox"><h3>📋 ההזמנות הקודמות שלי</h3>
+  m.innerHTML = `<div class="mbox"><h3>${ico("list")} ההזמנות הקודמות שלי</h3>
     ${list.length ? `<div class="hint" style="margin-bottom:12px">ההזמנות נשמרות רק בטלפון הזה. "הזמן שוב" מכניס את המוצרים לעגלה במחירים העדכניים.</div>${rows}`
                   : `<div class="hint" style="padding:18px 0;text-align:center">עוד אין הזמנות. אחרי שתשלחו הזמנה מהאתר, היא תופיע כאן.</div>`}
     <div class="mact"><button class="cancel" id="ord_close" style="width:100%">סגירה</button></div></div>`;
@@ -3037,7 +3067,7 @@ function reorderBarHTML(){
     if(Object.keys(cart).length || sessionStorage.getItem("chai-reorder-x")) return "";
     const o = loadOrders()[0]; if(!o || !o.items || !o.items.length) return "";
     const d = new Date(o.t).toLocaleDateString("he-IL", {day: "2-digit", month: "2-digit"});
-    return `<div class="reorderbar"><div class="t">🔁 להזמין שוב את ההזמנה מ-${d}?<span>${o.items.length} מוצרים · ${esc(o.items.slice(0, 3).map(x => x.name).join(", "))}</span></div>
+    return `<div class="reorderbar"><div class="t">${ico("repeat")} להזמין שוב את ההזמנה מ-${d}?<span>${o.items.length} מוצרים · ${esc(o.items.slice(0, 3).map(x => x.name).join(", "))}</span></div>
       <button id="rb_go">להזמין שוב</button><button class="x" id="rb_x" aria-label="הסתרה">✕</button></div>`;
   }catch(e){ return ""; }
 }
@@ -4123,7 +4153,7 @@ function newBannerHTML(){
   const pics = pick.map(id => aw.find(p => p.id === id)).filter(p => p && p.img).concat(aw.filter(p => p.img && p.stock && !pick.includes(p.id)))
     .slice(0, 4).map(p => `<img src="${p.th || p.img}" alt="" loading="eager">`).join("");
   return `<button class="newban" data-cat="awei" aria-label="חדש באתר: כל הקולקציה של AWEI – לצפייה בכל ${aw.length} המוצרים">
-    <span class="nbt"><b>🆕 חדש: כל הקולקציה של <bdi>AWEI</bdi></b><span>${aw.length} מוצרים חדשים באתר<br>🎁 על כל 10 יח' מקבלים 1 חינם</span><em>לצפייה בכל ${aw.length} המוצרים ←</em></span>
+    <span class="nbt"><b>חדש: כל הקולקציה של <bdi>AWEI</bdi></b><span>${aw.length} מוצרים חדשים באתר<br>${ico("gift")} על כל 10 יח' מקבלים 1 חינם</span><em>לצפייה בכל ${aw.length} המוצרים ←</em></span>
     <span class="nbp">${pics}</span></button>`;
 }
 function storyList(){
@@ -4241,7 +4271,7 @@ function storyShow(){
   $("#sv-pos").textContent = `${sv.i + 1} מתוך ${sv.list.length}`;
   const badge = isSale(p) ? `<span class="sv-badge sale">${saleLabel(p)}</span>` : `<span class="sv-badge">חדש</span>`;
   $("#sv-card").innerHTML = (p.img ? `<img src="${p.img}" alt="${esc(p.name)}">` : `<span class="noimg">ללא תמונה</span>`) + badge;
-  const price = HIDEP ? "" : locked() ? "🔒 מחיר ללקוחות" : (p.sale != null && p.sale !== p.price)
+  const price = HIDEP ? "" : locked() ? ico("lock") + " מחיר ללקוחות" : (p.sale != null && p.sale !== p.price)
     ? `${nis(p.sale)}<span class="sv-old">${nis(p.price)}</span>` : nis(basePrice(p));
   const cols = (Array.isArray(p.colors) ? p.colors : []).filter(c => c.s !== false);
   $("#sv-info").innerHTML = `
@@ -4281,7 +4311,7 @@ function svCart(bump){
   const c = $("#sv-cart");
   if(!c) return;
   const n = svCartTotal();
-  c.innerHTML = `🛒 <b>${n}</b>`;
+  c.innerHTML = `${ico("cart")} <b>${n}</b>`;
   if(bump){ c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
 }
 /* לפני הוספה: בוחרים כמות. אחרי: רואים "✓ בסל" עם הכמות שבסל, ואפשר לשנות אותה ישירות */
@@ -4291,7 +4321,7 @@ function svBuy(pop){
   const sp = sv.list[sv.i];
   if(HIDEP){ box.innerHTML = ""; return; }
   if(locked()){
-    box.innerHTML = `<button class="sv-add" id="sv-login">🔒 כניסה למחיר</button>`;
+    box.innerHTML = `<button class="sv-add" id="sv-login">${ico("lock")} כניסה למחיר</button>`;
     $("#sv-login").onclick = () => { closeStories(); openLogin(); };
     return;
   }
@@ -5413,7 +5443,7 @@ function installHelp(){
     ];
   }
   const m = ensureModal();
-  m.innerHTML = `<div class="mbox"><h3>📲 התקנת האפליקציה</h3>
+  m.innerHTML = `<div class="mbox"><h3>${ico("install")} התקנת האפליקציה</h3>
     <div class="hint" style="margin-bottom:12px">האתר נפתח כאפליקציה מלאה, עם אייקון במסך הבית ובלי שורת הכתובת. לא תופס כמעט מקום בטלפון.</div>
     ${steps.map((t, i) => `<div class="instep"><b class="num">${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
     <div class="mact"><button class="save" id="inst_ok">הבנתי</button><button class="cancel" id="inst_no">אל תציגו שוב</button></div>
@@ -5542,7 +5572,7 @@ function loadStats(){
     try{ await custLogin(entryPw); setTimeout(() => toast("ברוכים הבאים! המחירים מוצגים ✓"), 400); }
     catch(e){ setTimeout(() => { openLogin(); const er = $("#lg_err"); if(er){ er.textContent = e === "bad" ? "הסיסמה בקישור לא בתוקף – הקלידו את הסיסמה העדכנית" : "לא הצלחנו להיכנס – נסו שוב"; er.style.display = "block"; } }, 300); }
   }
-  if(isAdminRoute() && lockOn() && PRICE_MODE !== "admin") setTimeout(() => toast("🔒 המחירים נעולים – לעריכה צריך לחבר את קישור הסטטיסטיקה במכשיר הזה"), 800);
+  if(isAdminRoute() && lockOn() && PRICE_MODE !== "admin") setTimeout(() => toast("המחירים נעולים – לעריכה צריך לחבר את קישור הסטטיסטיקה במכשיר הזה"), 800);
   loadStats();
   if(DB && DB.products){
     const ids = new Set(DB.products.map(p => p.id));
