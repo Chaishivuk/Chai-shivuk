@@ -179,7 +179,7 @@ main{max-width:1100px; margin:0 auto; padding:0 14px 110px}
 .lockbar{display:block; width:100%; background:#fff; color:var(--ink); border-bottom:1px solid var(--line); text-align:center; font-size:14px; font-weight:700; padding:9px 12px; line-height:1.6; cursor:pointer}
 .lockbar b{background:var(--green); color:#fff; border-radius:8px; padding:2px 12px; margin-inline-start:8px; display:inline-block; white-space:nowrap}
 .lockbar.adm{background:#0F766E; color:#fff; font-size:13px; padding:6px 12px}
-.lockbar.adm b{color:#0F766E; cursor:pointer}
+.lockbar.adm b{background:#fff; color:#0F766E; cursor:pointer}
 .plock{font-size:14px; font-weight:800; color:var(--ink); cursor:pointer}
 .addbtn.inc{background:#EAF7EF; color:var(--green-dark); display:flex; align-items:center; justify-content:space-between; padding:5px 8px}
 .addbtn.inc b{font-size:17px; padding:2px 12px}
@@ -5380,7 +5380,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "151";
+const APP_VER = "152";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
