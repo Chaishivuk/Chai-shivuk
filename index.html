@@ -665,37 +665,6 @@ footer .big{color:#fff; font-weight:700; font-size:16px; margin-bottom:5px}
 @media(min-width:1400px){ .grid.peek>.pcard:nth-child(5){display:flex} }
 @media(min-width:1700px){ .grid.peek>.pcard:nth-child(6){display:flex} }
 .pdetail{font-size:12px; color:var(--muted); line-height:1.35; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
-/* הזמנה מהירה */
-.quickbtn{display:flex; align-items:center; gap:11px; width:100%; margin:14px 0 0; padding:12px 14px; border:1.5px solid var(--ink); border-radius:10px; background:#fff; color:var(--ink); font:inherit; text-align:right; cursor:pointer}
-.quickbtn svg.ico{width:26px; height:26px}
-.quickbtn span{flex:1; display:flex; flex-direction:column} .quickbtn b{font-size:16px} .quickbtn small{font-size:12.5px; color:var(--muted)} .quickbtn i{font-style:normal; font-size:22px}
-.qwrap{max-width:860px; margin:0 auto}
-.qhead{display:flex; align-items:center; gap:12px; margin:12px 0 2px} .qhead h2{font-size:21px; margin:0}
-.qback{border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:7px 12px; font-weight:700; font-size:13.5px}
-.qnote{font-size:13px; color:var(--muted); margin-bottom:8px}
-.qchips{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none}
-.qchip{flex:0 0 auto; border:1.5px solid var(--line); border-radius:999px; padding:7px 13px; background:#fff; color:var(--ink); font-weight:700; font-size:13.5px}
-.qchip.on{background:var(--ink); border-color:var(--ink); color:#fff}
-@media (min-width:900px){ .qchips{flex-wrap:wrap} }
-.qcat{font-size:16px; margin:16px 2px 6px}
-.qlist{background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden}
-.qitem{border-bottom:1px solid var(--line)} .qitem:last-child{border-bottom:0}
-.qrow{display:flex; align-items:center; gap:9px; padding:8px 9px}
-.qrow.on{background:#EAF7EF}
-.qrow img, .qnoimg{width:50px; height:50px; object-fit:contain; flex:0 0 50px; background:#fff; border-radius:7px; cursor:pointer}
-.qinfo{flex:1; min-width:0}
-.qn{font-size:13.5px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; cursor:pointer}
-.qs{font-size:11.5px; color:var(--muted); line-height:1.6} .qs b{font-size:14px; color:var(--ink)}
-.qtag{font-style:normal; font-weight:700; color:var(--green-dark)}
-.qcl{background:none; padding:0; font:inherit; font-weight:700; color:var(--ink); text-decoration:underline; cursor:pointer}
-.qq{display:flex; align-items:center; flex:0 0 auto; background:#EEF2F8; border-radius:9px}
-.qq button{width:31px; height:40px; font-size:20px; font-weight:800; color:var(--ink); background:none}
-.qq input{width:40px; height:32px; box-sizing:border-box; text-align:center; border:1px solid var(--line); border-radius:6px; background:#fff; font:inherit; font-weight:800; font-size:16px; -moz-appearance:textfield; padding:0}
-.qq input::-webkit-outer-spin-button, .qq input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
-.qopt{flex:0 0 103px; height:40px; border:1.5px solid var(--ink); border-radius:9px; background:#fff; color:var(--ink); font-weight:700; font-size:13.5px}
-.qsubs{display:none} .qitem.open .qsubs{display:block}
-.qitem.open.nobase > .qrow:first-child .qq{visibility:hidden}   /* כשבוחרים צבעים – כותבים כמות בשורת הצבע */
-.qsub{border-top:1px dashed var(--line); padding-inline-start:68px}
 /* סינון ומיון */
 .listtools{display:flex; gap:8px; margin-top:12px}
 .ltbtn{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:7px; background:#fff; border:1px solid #D5DAE3; border-radius:8px; padding:10px; font-weight:700; color:var(--ink)}
@@ -1853,7 +1822,7 @@ function goCat(cat, sub){
   history.pushState({}, "", BASE_PATH);
   render(); window.scrollTo(0, 0); centerActiveCatSoon();
 }
-function catLabel(c){ return c === "home" ? "דף הבית" : c === "all" ? "כל המוצרים" : c === "new" ? "מוצרים חדשים" : c === "sale" ? "מבצעים" : c === "top" ? "הכי נמכרים" : c === "quick" ? "הזמנה מהירה" : c === "awei" ? "AWEI" : catName(c); }
+function catLabel(c){ return c === "home" ? "דף הבית" : c === "all" ? "כל המוצרים" : c === "new" ? "מוצרים חדשים" : c === "sale" ? "מבצעים" : c === "top" ? "הכי נמכרים" : c === "awei" ? "AWEI" : catName(c); }
 function backToList(){
   if(view.page === "product" && prodStack.length){
     view.pid = prodStack.pop(); view.color = null;
@@ -2085,96 +2054,6 @@ async function shareStatusImage(p){
   }
 }
 
-/* ===== הזמנה מהירה – כל המוצרים ברשימה, כותבים כמות (ללקוחות מחוברים בלבד) ===== */
-function qStock(){ return DB.products.filter(p => p.stock); }
-function qColors(p){ return Array.isArray(p.colors) ? p.colors.filter(c => c.s !== false) : []; }
-function qPrice(p, qty){
-  return `<b>${nis(effPrice(p, qty || 1))}</b>${needsVat(p) ? ' + מע"מ' : ""}`;
-}
-function qExtra(p, qty){
-  let h = "";
-  if(p.promo){ const f = promoFree(p, qty); h += ` · <i class="qtag">${f ? "+" + f + " חינם" : esc(p.promo.label)}</i>`; }
-  if(p.tier && p.tier.price < basePrice(p) && qty < p.tier.qty) h += ` · <i class="qtag">מ-${p.tier.qty} יח': ${nis(p.tier.price)}</i>`;
-  return h;
-}
-function qStepper(key, label){
-  const q = cart[key] || "";
-  return `<div class="qq" data-k="${esc(key)}"><button data-qd="1" aria-label="הוספה: ${esc(label)}">+</button><input type="number" inputmode="numeric" min="0" max="9999" placeholder="0" value="${q}" aria-label="כמות: ${esc(label)}"><button data-qd="-1" aria-label="הפחתה: ${esc(label)}">−</button></div>`;
-}
-function qItem(p){
-  const sn = p.awei ? awShort(p.name) : null, name = sn ? sn.title : p.name;
-  const cols = qColors(p), req = optReq(p), img = p.th || p.img;
-  const open = view.qopen && view.qopen.has(p.id) || cols.some(c => cart[ckey(p.id, c.n)]);
-  const more = cols.length ? ` · <button class="qcl" data-qopen="${p.id}">${esc(optName(p))} (${cols.length})</button>` : "";
-  const qty = req ? pidQty(p.id) : (cart[p.id] || 0);
-  return `<div class="qitem${open ? " open" : ""}${cols.length && !req && !cart[p.id] ? " nobase" : ""}" data-qpid="${p.id}">
-    <div class="qrow${pidQty(p.id) ? " on" : ""}">
-      ${img ? `<img src="${img}" alt="" loading="lazy" data-open="${p.id}">` : `<span class="qnoimg"></span>`}
-      <div class="qinfo"><div class="qn" data-open="${p.id}">${esc(name)}</div>
-        <div class="qs">מק"ט ${p.sku} · <span class="qp">${qPrice(p, qty)}</span><span class="qx">${qExtra(p, qty)}</span>${more}</div></div>
-      ${req ? `<button class="qopt" data-qopen="${p.id}">בחירה</button>` : qStepper(p.id, name)}
-    </div>
-    ${cols.length ? `<div class="qsubs">${cols.map(c => `<div class="qrow qsub${cart[ckey(p.id, c.n)] ? " on" : ""}"><div class="qinfo"><div class="qn">${esc(c.n)}</div>${c.sku ? `<div class="qs">מק"ט ${c.sku}</div>` : ""}</div>${qStepper(ckey(p.id, c.n), name + " " + c.n)}</div>`).join("")}</div>` : ""}
-  </div>`;
-}
-function quickHTML(){
-  const q = view.q.trim(), all = q ? searchProducts(qStock(), q) : qStock();
-  const cats = DB.categories.filter(c => qStock().some(p => p.cat === c.id));
-  if(view.qcat && !cats.some(c => c.id === view.qcat)) view.qcat = null;
-  const groups = cats.filter(c => q || !view.qcat || c.id === view.qcat)
-    .map(c => ({c, ps: all.filter(p => p.cat === c.id)})).filter(g => g.ps.length);
-  const chip = (id, name) => `<button class="qchip${(view.qcat || "") === id ? " on" : ""}" data-qcat="${id}">${esc(name)}</button>`;
-  return `<div class="qwrap">
-    <div class="qhead"><button class="qback" data-cat="home">→ חזרה</button><h2>הזמנה מהירה</h2></div>
-    <div class="qnote">כותבים כמות ליד כל מוצר. הסכום מתעדכן למטה.</div>
-    ${q ? "" : `<div class="qchips">${chip("", "הכל")}${cats.map(c => chip(c.id, c.name)).join("")}</div>`}
-    ${groups.map(g => `<h3 class="qcat">${esc(g.c.name)}</h3><div class="qlist">${g.ps.map(qItem).join("")}</div>`).join("") || `<div class="empty">לא מצאנו מוצרים עבור "${esc(q)}"</div>`}
-  </div>`;
-}
-/* מעדכן שורות קיימות בלי לצייר מחדש (שומר על מקום הגלילה והמקלדת) */
-function quickSync(){
-  if(view.cat !== "quick") return;
-  document.querySelectorAll(".qitem").forEach(it => {
-    const p = DB.products.find(x => x.id === it.dataset.qpid); if(!p) return;
-    it.querySelectorAll(".qq").forEach(st => {
-      const inp = st.querySelector("input"), v = String(cart[st.dataset.k] || "");
-      if(inp !== document.activeElement) inp.value = v;
-      if(st.dataset.k !== p.id) st.closest(".qrow").classList.toggle("on", !!v);
-    });
-    const main = it.querySelector(".qrow"), qty = optReq(p) ? pidQty(p.id) : (cart[p.id] || 0);
-    main.classList.toggle("on", !!pidQty(p.id));
-    it.classList.toggle("nobase", qColors(p).length > 0 && !optReq(p) && !cart[p.id]);
-    main.querySelector(".qp").innerHTML = qPrice(p, qty);
-    main.querySelector(".qx").innerHTML = qExtra(p, qty);
-  });
-}
-function qSet(key, n){
-  n = Math.max(0, Math.min(9999, parseInt(n, 10) || 0));
-  const d = n - (cart[key] || 0);
-  if(d) bump(key, d);
-  updateCartUI();
-}
-function bindQuick(){
-  const w = document.querySelector(".qwrap"); if(!w) return;
-  w.addEventListener("click", e => {
-    const b = e.target.closest("button"); if(!b) return;
-    if(b.dataset.qd){ const k = b.closest(".qq").dataset.k; qSet(k, (cart[k] || 0) + Number(b.dataset.qd)); }
-    else if(b.dataset.qopen){
-      const it = b.closest(".qitem"), on = it.classList.toggle("open");
-      if(!view.qopen) view.qopen = new Set();
-      on ? view.qopen.add(b.dataset.qopen) : view.qopen.delete(b.dataset.qopen);
-    }
-    else if(b.dataset.qcat !== undefined){ view.qcat = b.dataset.qcat || null; render(); window.scrollTo(0, 0); }
-  });
-  w.addEventListener("change", e => { const st = e.target.closest(".qq"); if(st){ qSet(st.dataset.k, e.target.value); e.target.value = cart[st.dataset.k] || ""; } });
-  w.addEventListener("focusin", e => { if(e.target.tagName === "INPUT") e.target.select(); });
-  w.addEventListener("keydown", e => {
-    if(e.key !== "Enter" || e.target.tagName !== "INPUT") return;
-    e.preventDefault();
-    const all = [...w.querySelectorAll("input")].filter(x => x.offsetParent), next = all[all.indexOf(e.target) + 1];
-    if(next) next.focus(); else e.target.blur();
-  });
-}
 function render(){
   setTimeout(hideSplash, 0);
   syncAweiView();
@@ -2195,10 +2074,7 @@ function render(){
 
   let body = "";
   const q = view.q.trim();
-  if(view.cat === "quick" && locked()) view.cat = "home";
-  if(view.cat === "quick"){
-    body = quickHTML();
-  } else if(q){
+  if(q){
     const found = searchProducts(DB.products, q);
     if(!found.length) logNoResults(q);
     body = found.length ? section(`תוצאות חיפוש (${found.length})`, "", found)
@@ -2209,7 +2085,6 @@ function render(){
     const nw = groupList("new");
     const mine = myUsualList(), top = topList();
     body = newBannerHTML() + reorderBarHTML() +
-      (locked() ? "" : `<button class="quickbtn" data-cat="quick">${ico("list")}<span><b>הזמנה מהירה</b><small>כל המוצרים ברשימה – רק כותבים כמות</small></span><i>‹</i></button>`) +
       (mine.length >= 2 ? section("המוצרים שהזמנת בעבר", "", mine, true) : "") +
       (sale.length ? section("מבצעים", "sale", sale, true, ["sale", "לכל המבצעים"]) : "") +
       (top.length >= 4 ? section("הכי נמכרים החודש", "", top, true, ["top", "לכל הרשימה"]) : "") +
@@ -2261,7 +2136,7 @@ function render(){
     </div>
   </header>
   ${vatBanner()}
-  ${view.cat === "quick" ? "" : `<nav class="catstrip">${chipsAll}</nav>`}
+  <nav class="catstrip">${chipsAll}</nav>
   <main>${body}${body ? `<button class="totopbtn" id="totop">↑ חזרה לתחילת הרשימה</button>` : ""}</main>
   <footer>
     <button class="instbtn" id="instbtn"><span class="ic">${ico("install")}</span> התקנת האפליקציה בנייד</button>
@@ -2281,7 +2156,6 @@ function render(){
     <div class="smhead"><h3>קטגוריות</h3><button id="closemenu">✕</button></div>
     <button class="instsm" id="instsm">${ico("install")} התקנת האפליקציה בנייד</button>
     <button class="ordlink" id="myorders" style="width:calc(100% - 16px);margin:8px 8px 4px">${ico("list")} ההזמנות הקודמות שלי</button>
-    ${locked() ? "" : `<button class="ordlink" data-menu="quick" style="width:calc(100% - 16px);margin:0 8px 4px">${ico("bolt")} הזמנה מהירה</button>`}
     <button class="ordlink" data-a11yopen style="width:calc(100% - 16px);margin:0 8px 4px">${ico("access")} נגישות</button>
     <div class="smlist">${menuLinks()}</div>
   </aside>
@@ -2604,7 +2478,6 @@ function bindCustomer(){
   $("#sendmail").onclick = sendMail;
   $("#sendmailgmail").onclick = sendMailGmail;
   if($("#totop")) $("#totop").onclick = toTop;
-  bindQuick();
   $("#menubtn").onclick = openMenu;
   if($("#myorders")) $("#myorders").onclick = () => { closeMenu(); openOrders(); };
   $("#closemenu").onclick = closeMenu;
@@ -2945,7 +2818,6 @@ function promoPulse(){
 }
 function updateCartUI(){
   saveCart();
-  quickSync();
   const items = cartItems();
   const n = items.reduce((t, i) => t + i.qty, 0);
   syncLogoCount(isAdminRoute() ? 0 : n);
@@ -5507,8 +5379,8 @@ window.addEventListener("popstate", () => {
   const md = $("#modal");
   if(md && md.classList.contains("show")){ quick = null; md.classList.remove("show"); history.pushState({}, ""); return; }
   if(view.page === "product"){ backToList(); history.pushState({}, ""); return; }
-  if((homeReturn !== null || view.cat === "quick") && view.cat !== "home"){
-    const y = homeReturn || 0; homeReturn = null;
+  if(homeReturn !== null && view.cat !== "home"){
+    const y = homeReturn; homeReturn = null;
     view.cat = "home"; view.sub = null; view.brand = null; view.q = "";
     render(); window.scrollTo(0, y); history.pushState({}, ""); return;
   }
@@ -5543,7 +5415,7 @@ document.addEventListener("pointerdown", () => {
     history.pushState({}, "");
   }
 }, true);
-const APP_VER = "155";
+const APP_VER = "156";
 function hideSplash(){
   const sp = document.getElementById("splash");
   if(!sp || sp._going) return;
